@@ -1,0 +1,162 @@
+/* What a block looks like before its own CSS. */
+*,
+::before,
+::after {
+  box-sizing: border-box;
+}
+html {
+  background: transparent;
+  color: var(--ink);
+  font:
+    16px / 1.5 "SF Pro Text",
+    "SF Pro",
+    system-ui,
+    -apple-system,
+    sans-serif;
+}
+body {
+  margin: 0;
+  padding: 2px;
+  display: flow-root;
+}
+body > :first-child {
+  margin-top: 0;
+}
+body > :last-child {
+  margin-bottom: 0;
+}
+h1,
+h2,
+h3 {
+  line-height: 1.25;
+  letter-spacing: -0.012em;
+  margin: 0 0 8px;
+}
+h1 {
+  font-size: 1.5rem;
+}
+h2 {
+  font-size: 1.25rem;
+}
+h3 {
+  font-size: 1.0625rem;
+}
+p {
+  margin: 0 0 10px;
+  text-wrap: pretty;
+}
+a {
+  color: var(--accent-ink);
+}
+code,
+pre {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.875em;
+}
+svg,
+canvas,
+img,
+video {
+  max-width: 100%;
+  display: block;
+}
+button {
+  appearance: none;
+  border: 0;
+  border-radius: 8px;
+  padding: 6px 14px;
+  background: var(--fill-2);
+  color: inherit;
+  font: 600 0.875rem / 1.4 inherit;
+  font-family: inherit;
+}
+button:hover {
+  filter: brightness(0.96);
+}
+button:active {
+  transform: scale(0.97);
+}
+button:disabled {
+  opacity: 0.45;
+  transform: none;
+  filter: none;
+}
+button.primary {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+input:not([type="range"], [type="checkbox"], [type="radio"], [type="color"]),
+select,
+textarea {
+  border: 0;
+  border-radius: 8px;
+  padding: 6px 10px;
+  background: var(--fill);
+  color: inherit;
+  font: inherit;
+  font-size: 0.9375rem;
+}
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--accent);
+}
+input[type="range"] {
+  appearance: none;
+  height: 24px;
+  margin: 0;
+  background: none;
+  min-width: 80px;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--fill-2);
+}
+input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  margin-top: -8px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 0 0.5px rgba(0, 0, 0, 0.2),
+    0 1px 4px rgba(0, 0, 0, 0.28);
+}
+input[type="range"]::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--fill-2);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+}
+output {
+  font-variant-numeric: tabular-nums;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+th,
+td {
+  text-align: left;
+  padding: 6px 12px 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+th {
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+:focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 2px;
+}

@@ -1,0 +1,240 @@
+.note {
+  max-width: 680px;
+  margin: 36px auto 0;
+}
+.stage-label {
+  font-size: 0.8125rem;
+  color: var(--ink-2);
+}
+.note h1 {
+  font-size: 1.875rem;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  margin: 2px 0 18px;
+}
+.prose {
+  outline: none;
+  font-size: 1rem;
+  line-height: 1.6;
+  caret-color: var(--accent-ink);
+}
+.prose > * {
+  margin: 0 0 12px;
+}
+.prose > p + :is(p, ul, ol) {
+  /* Enter starts a new paragraph, which should feel like the next line: 4px apart, as in lists.
+     A list is as close to the line that introduces it. */
+  margin-top: -8px;
+}
+.prose p {
+  text-wrap: pretty;
+}
+.backlinks {
+  margin-top: 44px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.backlinks h2 {
+  font-size: 0.8125rem;
+  color: var(--ink-2);
+  margin-bottom: 6px;
+}
+.backlinks button {
+  display: block;
+  width: calc(100% + 20px);
+  margin: 0 -10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 0.875rem;
+}
+.backlinks button:hover {
+  background: var(--fill);
+}
+.backlinks span {
+  display: block;
+  color: var(--ink-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.home {
+  max-width: 980px;
+  margin: 32px auto 0;
+}
+.hello {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 24px;
+}
+.avatar-button {
+  border-radius: 26px;
+  padding: 0;
+}
+.avatar-button:active {
+  transform: scale(0.96);
+}
+.avatar-button .avatar {
+  border-radius: 26px;
+}
+.who {
+  flex: 1;
+  min-width: 0;
+}
+.who p {
+  color: var(--ink-2);
+}
+.who h1 {
+  font-size: 1.875rem;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.who h1 button {
+  max-width: 100%;
+  padding: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-radius: 6px;
+  font-weight: 700;
+}
+.who h1 button:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--ink-2);
+  text-underline-offset: 6px;
+}
+.who h1 [data-empty] {
+  color: var(--ink-2);
+}
+.who input {
+  width: min(360px, 100%);
+  border: 0;
+  padding: 0;
+  background: none;
+  outline: none;
+  border-bottom: 1px solid var(--ink-2);
+  font-size: 1.875rem;
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.board {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 32px 36px;
+}
+.widget {
+  position: relative;
+  grid-column: span var(--span);
+  min-width: 0;
+  border-radius: 18px;
+  outline-offset: 12px;
+}
+.widget header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.widget h2,
+.widget-title {
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+.widget header > span,
+.widget header .quiet {
+  font-size: 0.8125rem;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.line {
+  width: calc(100% + 16px);
+  margin: 0 -8px;
+  padding: 6px 8px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  border-radius: 6px;
+  font-size: 0.9375rem;
+}
+.line:hover {
+  background: var(--fill);
+}
+.line em {
+  font-style: normal;
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  align-self: center;
+}
+.absent {
+  color: var(--ink-2);
+}
+.unreadable {
+  max-width: 420px;
+  margin: 18vh auto 0;
+  text-align: center;
+}
+.unreadable .icon {
+  width: 36px;
+  height: 36px;
+  color: var(--ink-2);
+}
+.unreadable h1 {
+  font-size: 1.25rem;
+  margin: 10px 0 6px;
+}
+.unreadable p {
+  color: var(--ink-2);
+  margin-bottom: 18px;
+  text-wrap: pretty;
+}
+.trash {
+  max-width: 680px;
+  margin: 36px auto 0;
+}
+.trash header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+.trash h1 {
+  font-size: 1.875rem;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.trash > p {
+  color: var(--ink-2);
+}
+.trash ul {
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+}
+.trash li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.875rem;
+}
+.trash li > div {
+  flex: 1;
+  min-width: 0;
+}
+.trash li strong {
+  display: block;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.trash li :is(span, time, .icon) {
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+}

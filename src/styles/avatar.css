@@ -1,0 +1,74 @@
+/* The painted characters. src/ui/Avatar.tsx stacks their layers. */
+.avatar.painted {
+  position: relative;
+  /* Keeps the layers inside the rounded corners while they move. */
+  isolation: isolate;
+  user-select: none;
+}
+.painted span,
+.painted img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.painted img {
+  pointer-events: none;
+}
+.painted .scene {
+  transform: scale(1.32);
+  transform-origin: 50% 25%;
+}
+.painted[data-small] .scene {
+  transform: scale(1.9);
+  transform-origin: 50% 42%;
+}
+.painted .view {
+  transform: scale(1.05);
+}
+.painted .lean {
+  transform-origin: 50% 62%;
+}
+.painted .shut,
+.painted[data-blink] .gaze {
+  visibility: hidden;
+}
+.painted[data-blink] .shut {
+  visibility: visible;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .painted .gaze {
+    transform: translate(var(--gaze-x, 0), var(--gaze-y, 0));
+    transition: transform 140ms ease-out;
+  }
+  .painted .lean {
+    transform: rotate(calc(var(--lean, 0) * 1.6deg));
+    transition: transform 500ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .painted .view {
+    transform: scale(1.05) translateX(calc(var(--lean, 0) * -1.2%));
+    transition: transform 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .painted[data-awake] .wiggle {
+    animation: avatar-wiggle 900ms ease-in-out;
+  }
+  .painted[data-nod] .lean {
+    animation: avatar-nod 550ms ease-in-out;
+  }
+}
+@keyframes avatar-wiggle {
+  20% {
+    transform: rotate(9deg);
+  }
+  50% {
+    transform: rotate(-6deg);
+  }
+  78% {
+    transform: rotate(3deg);
+  }
+}
+@keyframes avatar-nod {
+  40% {
+    transform: translateY(1.6%) rotate(-1.5deg);
+  }
+}

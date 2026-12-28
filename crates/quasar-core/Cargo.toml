@@ -1,0 +1,39 @@
+[package]
+name = "quasar-core"
+description = "Quasar's notes, search, review and storage, independent of the desktop shell"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+# Lets the tests of other crates write TypeScript versions of the types the interface gets.
+types = ["dep:ts-rs"]
+
+[dependencies]
+fsrs = "7"
+getrandom = "0.4"
+notify = "9"
+pulldown-cmark = { version = "0.13", default-features = false }
+rusqlite = { version = "0.44", features = ["bundled", "backup"] }
+saphyr = "0.4"
+saphyr-parser = "0.4"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.11"
+tempfile = "3"
+thiserror = "2"
+tracing = "0.1"
+ts-rs = { version = "12", optional = true }
+# Import and export. Without its other methods: every zip tool writes plain and deflated files.
+zip = { version = "9", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+
+# How much room is left on a disk. tempfile brings it along anyway.
+[target.'cfg(unix)'.dependencies]
+rustix = { version = "1", features = ["fs"] }
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = ["Win32_Storage_FileSystem"] }

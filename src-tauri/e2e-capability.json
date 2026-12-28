@@ -1,0 +1,6 @@
+{
+  "identifier": "e2e",
+  "description": "Only added in builds with the e2e feature.",
+  "windows": ["main"],
+  "permissions": ["allow-e2e-trip", "allow-e2e-trips", "allow-e2e-close"]
+}

@@ -1,0 +1,43 @@
+/* What the app needs on top of the approved prototypes. */
+
+/* Before the settings arrive, follow the system so a dark desktop doesn't flash white. */
+:root:not([data-theme]) {
+  color-scheme: light dark;
+  background: Canvas;
+}
+:root:not([data-theme]) body {
+  background: none;
+}
+.window {
+  user-select: none;
+}
+:is(.note, input, textarea) {
+  user-select: text;
+}
+.toasts {
+  left: 0;
+}
+.toasts[data-docked="true"] {
+  left: 248px;
+}
+.fact > div {
+  min-width: 0;
+}
+.fact span {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.fact .secondary {
+  flex: none;
+}
+.where span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.hits .nothing {
+  padding: 14px;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+}

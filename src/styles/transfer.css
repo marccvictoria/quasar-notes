@@ -1,0 +1,256 @@
+.facts .fact {
+  gap: 20px;
+  padding: 12px 0;
+}
+.facts .fact + .fact {
+  border-top: 1px solid var(--line);
+}
+.facts .pair {
+  flex: none;
+  display: grid;
+  gap: 6px;
+}
+.facts .pair button {
+  text-align: center;
+}
+
+/* The import, export and restore dialogs */
+.transfer {
+  width: min(480px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  /* The buttons bring their own space, because they stay in view while the rest scrolls. */
+  padding: 24px 24px 0;
+  border-radius: 20px;
+  background: var(--raised);
+  box-shadow:
+    var(--shadow),
+    0 0 0 1px var(--line);
+  font-size: 0.875rem;
+  outline: none;
+}
+.transfer h2 {
+  margin-bottom: 6px;
+  font-size: 1.1875rem;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  outline: none;
+  text-wrap: balance;
+}
+.transfer p {
+  margin: 0;
+  color: var(--ink-2);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.transfer p b {
+  color: var(--ink);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.transfer .fine {
+  margin-top: 10px;
+  font-size: 0.8125rem;
+}
+.transfer .path {
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+.transfer .buttons {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin: 10px -24px 0;
+  padding: 14px 24px 24px;
+  background: var(--raised);
+}
+/* Only where it can be needed: WebKit misplaces it for a moment while the dialog opens. */
+@media (max-height: 800px) {
+  .transfer .buttons {
+    position: sticky;
+    bottom: 0;
+  }
+}
+.transfer .buttons > button {
+  font-size: 0.875rem;
+}
+.transfer .total {
+  margin-right: auto;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.transfer .counted {
+  margin: 20px 0 8px;
+  font-variant-numeric: tabular-nums;
+}
+.transfer .progress {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--fill-2);
+  overflow: hidden;
+}
+.transfer .progress i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: 0 0;
+  transition: none;
+}
+
+.transfer .what {
+  list-style: none;
+  display: grid;
+  gap: 10px;
+  margin: 18px 0;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--fill);
+}
+.transfer .what li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.transfer .what .icon {
+  flex: none;
+  align-self: center;
+  width: 18px;
+  height: 18px;
+  color: var(--ink-2);
+}
+.transfer .what strong {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.transfer .what span {
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+}
+.transfer .where-to {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 6px 0;
+}
+.transfer .select {
+  flex: 0 1 260px;
+  min-width: 0;
+  position: relative;
+}
+.transfer .select .icon {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  width: 16px;
+  height: 16px;
+  color: var(--ink-2);
+  transform: rotate(90deg);
+  pointer-events: none;
+}
+.transfer .where-to select {
+  appearance: none;
+  width: 100%;
+  height: 34px;
+  padding: 0 32px 0 12px;
+  text-overflow: ellipsis;
+  border: 0;
+  border-radius: 9px;
+  background: var(--fill);
+  color: inherit;
+  font: inherit;
+}
+.transfer .where-to option {
+  background: var(--raised);
+}
+.transfer .clash {
+  margin: 8px 0 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--fill);
+}
+.transfer .clash .segmented {
+  margin-top: 10px;
+}
+.transfer .more {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 0 -4px;
+  padding: 4px 8px 4px 2px;
+  border-radius: 7px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.transfer .more:hover {
+  background: var(--fill);
+}
+.transfer .more .icon {
+  width: 16px;
+  height: 16px;
+  transition: transform 160ms;
+}
+.transfer .more[aria-expanded="true"] .icon {
+  transform: rotate(90deg);
+}
+.transfer .left {
+  list-style: none;
+  max-height: 160px;
+  overflow-y: auto;
+  display: grid;
+  gap: 6px;
+  margin: 4px 0 0;
+  padding: 0 0 0 20px;
+  font-size: 0.8125rem;
+}
+.transfer .left li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+.transfer .left b {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.transfer .left span {
+  color: var(--ink-2);
+  text-align: right;
+}
+.transfer .group {
+  margin: 14px 0 4px;
+  padding: 6px 16px;
+  border-radius: 12px;
+  background: var(--fill);
+}
+.transfer .group .switch {
+  padding: 10px 0;
+}
+.transfer .group .switch + .switch {
+  border-top: 1px solid var(--line);
+}
+
+.transfer .error {
+  margin-top: 10px;
+  color: var(--bad);
+  font-size: 0.8125rem;
+}
+.transfer [hidden] {
+  display: none;
+}
+.transfer .backups {
+  margin-top: 16px;
+}
+.transfer .backups small {
+  margin-left: 8px;
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+}
+.transfer .backups span {
+  font-variant-numeric: tabular-nums;
+}
+.transfer .effect {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}

@@ -1,0 +1,877 @@
+/* The editor and what can stand in a note. */
+.title-edit {
+  display: block;
+  width: 100%;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  resize: none;
+  overflow: hidden;
+  background: none;
+  outline: none;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  border-radius: 4px;
+}
+.title-edit:focus {
+  box-shadow: 0 0 0 6px var(--fill);
+  background: var(--fill);
+}
+.prose h2,
+.prose h3 {
+  font-size: 1.25rem;
+  line-height: 1.3;
+  letter-spacing: -0.012em;
+  margin: 28px 0 8px;
+}
+.prose h3 {
+  font-size: 1.0625rem;
+}
+.prose ul,
+.prose ol {
+  padding-left: 24px;
+}
+.prose li p {
+  margin: 0 0 4px;
+}
+.prose blockquote {
+  margin-inline: 0;
+  padding-left: 16px;
+  border-left: 2px solid var(--line);
+  color: var(--ink-2);
+}
+.prose blockquote.marked {
+  border-left: 3px solid var(--mark);
+  padding-left: 15px;
+}
+.prose .callout {
+  background: var(--fill);
+  padding: 12px 14px;
+  border-radius: 10px;
+}
+.prose .callout p {
+  margin: 0;
+}
+.prose code,
+.prose pre {
+  font-family: var(--mono);
+  font-size: 0.875em;
+}
+.prose :not(pre) > code {
+  background: var(--fill);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+.prose pre {
+  background: var(--fill);
+  padding: 14px 16px;
+  border-radius: 10px;
+  overflow-x: auto;
+  line-height: 1.6;
+}
+.prose pre code {
+  font-size: inherit;
+}
+.prose .is-empty::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  color: var(--ink-2);
+  pointer-events: none;
+}
+/* The signs of the heading with the cursor (heading.ts). In an empty one they replace the placeholder. */
+.prose.ProseMirror-focused [data-signs]::before {
+  content: attr(data-signs);
+  float: none;
+  color: var(--ink-2);
+  font-weight: 400;
+  white-space: pre;
+}
+/* Without words, WebKit draws the cursor in front of anything that isn't floating. */
+.prose.ProseMirror-focused [data-signs].is-empty::before {
+  float: left;
+  height: auto;
+}
+.prose .callout p.is-empty:only-child::before {
+  content: "Callout";
+}
+.prose li .is-empty::before,
+.prose blockquote .is-empty::before {
+  content: none;
+}
+.prose ::selection {
+  background: color-mix(in srgb, var(--accent) 32%, transparent);
+}
+.block {
+  border-radius: 12px;
+}
+/* Only with the focus: a note that just opened has its first block selected. */
+.ProseMirror-focused .block[data-selected="true"]:not(:focus-within) {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 3px;
+}
+.ProseMirror-gapcursor {
+  position: relative;
+}
+.ProseMirror-gapcursor::after {
+  content: "";
+  display: block;
+  position: absolute;
+  top: -6px;
+  width: 22px;
+  border-top: 2px solid var(--accent-ink);
+}
+.table {
+  position: relative;
+  /* Room for the button at its bottom edge. The others are in the margin. */
+  padding-bottom: 22px;
+  margin-bottom: 0;
+}
+.table-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.prose table {
+  width: 100%;
+  /* Collapsed borders overlap where they cross, which shows because the color is see-through. */
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+.prose :is(th, td) {
+  position: relative;
+  min-width: 88px;
+  padding: 7px 12px;
+  text-align: left;
+  vertical-align: top;
+}
+.prose :is(th, td) + :is(th, td) {
+  border-left: 1px solid var(--line);
+}
+.prose tr + tr > td {
+  border-top: 1px solid var(--line);
+}
+.prose th {
+  background: var(--fill);
+  font-weight: 600;
+}
+.prose [data-align="center"] {
+  text-align: center;
+}
+.prose [data-align="right"] {
+  text-align: right;
+}
+.prose :is(th, td) p {
+  margin: 0;
+}
+.prose .selectedCell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--accent) 24%, transparent);
+  pointer-events: none;
+}
+.table-tools button {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  color: var(--ink-2);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.table-tools .icon {
+  width: 14px;
+  height: 14px;
+}
+.table:is(:hover, .in-use) .table-tools button {
+  opacity: 1;
+}
+.table-tools button:hover {
+  background: var(--fill);
+  color: var(--ink);
+}
+.table-tools button:active {
+  background: var(--fill-2);
+}
+.table-tools .table-more {
+  top: 0;
+  right: -22px;
+  width: 20px;
+  height: 24px;
+}
+.table-tools .table-more .icon {
+  width: 18px;
+  height: 18px;
+}
+.table-tools .table-more path {
+  stroke-width: 2.4;
+}
+.table-tools [data-adds="column"] {
+  top: 28px;
+  right: -22px;
+  bottom: 22px;
+  width: 20px;
+}
+.table-tools [data-adds="row"] {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 18px;
+}
+.tail {
+  height: 90px;
+  cursor: text;
+}
+.menu {
+  position: fixed;
+  z-index: 15;
+  width: 288px;
+  max-height: 300px;
+  overflow-y: auto;
+  padding: 5px;
+  border-radius: 12px;
+  background: var(--raised);
+  box-shadow:
+    var(--shadow),
+    0 0 0 1px var(--line);
+  font-size: 0.875rem;
+}
+.menu [role="option"] {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 14px;
+  padding: 6px 10px;
+  border-radius: 7px;
+}
+.menu [role="option"]:has(.icon) {
+  align-items: center;
+  gap: 8px;
+}
+.menu [role="option"] .icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--ink-2);
+}
+.menu .icon ~ span {
+  margin-left: auto;
+  padding-left: 6px;
+}
+.menu h3 {
+  margin: 8px 10px 3px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.menu [data-on="true"] {
+  background: var(--fill-2);
+}
+.menu strong {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.menu span {
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+.cardblock {
+  margin: 4px 0 16px;
+  border: 1px solid var(--line);
+  font-size: 0.9375rem;
+}
+.cardblock textarea {
+  display: block;
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  resize: none;
+  overflow: hidden;
+  background: none;
+  outline: none;
+}
+.card-q {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: baseline;
+  padding: 10px 8px 10px 14px;
+  font-weight: 600;
+}
+/* In a narrow pane, the question keeps its own line. */
+.card-q > :first-child {
+  flex: 1 1 160px;
+}
+.card-q .quiet {
+  font-size: 0.8125rem;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.card-a {
+  padding: 0 14px 12px;
+  color: var(--ink-2);
+}
+.quiet {
+  font-size: 0.8125rem;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.card-a {
+  padding: 0 14px 12px;
+  color: var(--ink-2);
+}
+.quiet {
+  padding: 4px 10px;
+  border-radius: 6px;
+  color: var(--ink-2);
+}
+.quiet:hover {
+  background: var(--fill);
+  color: var(--ink);
+}
+.question-view {
+  position: relative;
+  margin: 20px 0 24px;
+}
+.question-view > .quiet {
+  position: absolute;
+  right: 0;
+  top: -2px;
+  font-size: 0.8125rem;
+  opacity: 0;
+}
+.question-view:hover > .quiet,
+.question-view > .quiet:focus-visible {
+  opacity: 1;
+}
+.question-edit {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  margin: 8px 0 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.question-edit label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.question-edit input:not([type="radio"]) {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  border-radius: 7px;
+  background: var(--fill);
+  padding: 8px 10px;
+  outline-offset: 0;
+}
+.question-edit input[type="radio"] {
+  accent-color: var(--accent);
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+.actions {
+  display: flex;
+  justify-content: space-between;
+}
+.question {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.question legend {
+  font-weight: 600;
+  margin-bottom: 8px;
+  padding: 0 90px 0 0;
+}
+.question p {
+  margin: 4px 0 0;
+}
+.option {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  padding: 9px 12px;
+  margin-bottom: 6px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.option:hover {
+  background: var(--fill);
+}
+.option[data-state="right"] {
+  border-color: var(--good);
+  background: color-mix(in srgb, var(--good) 12%, transparent);
+}
+.option[data-state="wrong"] {
+  border-color: var(--bad);
+  background: color-mix(in srgb, var(--bad) 10%, transparent);
+}
+.verdict {
+  font-size: 0.8125rem;
+  color: var(--ink-2);
+}
+.why {
+  font-size: 0.9375rem;
+  color: var(--ink-2);
+}
+.trouble {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 26px;
+  padding: 12px 12px 12px 16px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 16%, var(--bg));
+  font-size: 0.8125rem;
+}
+.trouble p {
+  flex: 1;
+  text-wrap: pretty;
+  margin-right: 10px;
+}
+.trouble strong {
+  display: block;
+  font-size: 0.875rem;
+}
+.compare {
+  width: min(900px, 100%);
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px;
+  background: var(--raised);
+  box-shadow:
+    var(--shadow),
+    0 0 0 1px var(--line);
+  outline: none;
+}
+.compare > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 14px 10px 24px;
+}
+.compare h2 {
+  font-size: 1.0625rem;
+  letter-spacing: -0.01em;
+}
+.sides {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 32px;
+  row-gap: 14px;
+  align-content: start;
+  padding: 0 24px 20px;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  background: linear-gradient(var(--line), var(--line)) 50% 0 / 1px 100% no-repeat;
+}
+.side-head {
+  position: sticky;
+  top: 0;
+  padding: 6px 0 10px;
+  background: var(--raised);
+  font-size: 0.875rem;
+}
+.side-head span {
+  display: block;
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+  line-height: 1.3;
+}
+.sides .same {
+  color: var(--ink-2);
+}
+.sides .absent {
+  font-style: italic;
+}
+.sides mark {
+  background: color-mix(in srgb, var(--accent) 32%, transparent);
+  color: inherit;
+  border-radius: 3px;
+  padding: 1px 2px;
+}
+.compare > footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 14px 18px;
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 720px) {
+  .sides {
+    column-gap: 16px;
+    font-size: 0.875rem;
+  }
+  .trouble {
+    flex-wrap: wrap;
+  }
+  .trouble p {
+    flex-basis: 100%;
+  }
+}
+
+/* What the app needs on top of the approved prototypes. */
+.ProseMirror {
+  position: relative;
+  white-space: break-spaces;
+  overflow-wrap: break-word;
+  font-variant-ligatures: none;
+}
+.ProseMirror [contenteditable="false"] {
+  white-space: normal;
+}
+.ProseMirror [contenteditable="false"] [contenteditable="true"] {
+  white-space: pre-wrap;
+}
+.ProseMirror pre {
+  white-space: pre-wrap;
+}
+img.ProseMirror-separator {
+  display: inline;
+  border: 0;
+  margin: 0;
+  width: 0;
+  height: 0;
+}
+.ProseMirror-gapcursor {
+  display: none;
+  pointer-events: none;
+  position: absolute;
+  margin: 0;
+}
+.ProseMirror-focused .ProseMirror-gapcursor {
+  display: block;
+}
+.ProseMirror-hideselection *::selection {
+  background: transparent;
+}
+.ProseMirror-hideselection * {
+  caret-color: transparent;
+}
+/* A selected block can have a field in it, which needs its cursor and selection. */
+.ProseMirror-hideselection :is(input, textarea) {
+  caret-color: var(--accent-ink);
+}
+.ProseMirror-hideselection :is(input, textarea)::selection {
+  background: color-mix(in srgb, var(--accent) 32%, transparent);
+}
+.prose h1 {
+  font-size: 1.5rem;
+  line-height: 1.25;
+  letter-spacing: -0.016em;
+  margin: 32px 0 10px;
+}
+.prose :is(h4, h5, h6) {
+  font-size: 1rem;
+  line-height: 1.4;
+  margin: 22px 0 6px;
+}
+.prose hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 26px 0;
+}
+.prose hr.ProseMirror-selectednode {
+  border-color: var(--accent-ink);
+}
+.prose .callout > div > div > :not(:last-child) {
+  margin-bottom: 8px;
+}
+.callout-title {
+  display: block;
+  width: 100%;
+  border: 0;
+  padding: 0;
+  margin: 0 0 2px;
+  background: none;
+  outline: none;
+  font-weight: 600;
+}
+.callout-title::placeholder,
+.prose :is(textarea, input)::placeholder {
+  color: var(--ink-2);
+  opacity: 1;
+}
+.prose li[data-checked] {
+  list-style: none;
+  position: relative;
+}
+.prose li > input {
+  position: absolute;
+  left: -22px;
+  top: 0.32em;
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.prose li[data-checked="true"] > div > p:first-child {
+  color: var(--ink-2);
+  text-decoration: line-through;
+  text-decoration-color: var(--line);
+}
+/* Markdown the editor can't show any other way. */
+.prose .source {
+  border: 1px dashed var(--line);
+  background: none;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+.prose .raw {
+  font-family: var(--mono);
+  font-size: 0.875em;
+  color: var(--ink-2);
+}
+.tex {
+  border: 0;
+  border-radius: 7px;
+  background: var(--fill);
+  outline: none;
+  font: 0.875rem / 1.6 var(--mono);
+}
+textarea.tex {
+  display: block;
+  width: 100%;
+  padding: 8px 12px;
+  resize: none;
+  overflow: hidden;
+}
+input.tex {
+  max-width: 100%;
+  padding: 1px 6px;
+}
+.math-block {
+  margin: 6px 0 16px;
+}
+.math {
+  padding: 8px 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  text-align: center;
+}
+.math .katex-display {
+  margin: 0;
+}
+.formula[data-broken="true"] {
+  font: 0.875rem / 1.5 var(--mono);
+  color: var(--bad);
+}
+.math-problem {
+  font-size: 0.8125rem;
+  color: var(--bad);
+}
+.math-inline {
+  position: relative;
+  border-radius: 4px;
+}
+.ProseMirror-focused .math-inline[data-selected="true"]:not([data-editing]) {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 2px;
+}
+.math-preview {
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  top: calc(100% + 6px);
+  width: max-content;
+  max-width: 420px;
+  overflow-x: auto;
+  white-space: normal;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: var(--raised);
+  font-size: 0.9375rem;
+}
+.math-preview[data-problem="true"] {
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+}
+.broken {
+  padding: 12px 14px;
+  font-size: 0.875rem;
+}
+.broken p {
+  margin-bottom: 8px;
+}
+.field-view {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  cursor: text;
+  font-weight: inherit;
+  white-space: pre-wrap;
+}
+.option {
+  gap: 12px;
+}
+.title-problem {
+  margin: -10px 0 14px;
+}
+.sides p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+/* Pictures and PDFs in a note */
+.embed[data-picture] {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: top;
+}
+.embed .link {
+  padding: 0;
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.ProseMirror-focused .embed[data-selected="true"] > .link {
+  border-radius: 4px;
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 2px;
+}
+.figure {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  margin: 6px 0;
+}
+.figure img {
+  display: block;
+  width: 100%;
+  border-radius: 10px;
+}
+.ProseMirror-focused .embed[data-selected="true"] .figure img,
+.figure:focus-within img {
+  box-shadow: 0 0 0 2px var(--accent-ink);
+}
+.grip {
+  position: absolute;
+  right: -4px;
+  top: 0;
+  bottom: 0;
+  width: 16px;
+  padding: 0;
+  cursor: ew-resize;
+  touch-action: none;
+  outline: none;
+  opacity: 0;
+  transition: opacity 140ms;
+}
+.grip::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: calc(50% - min(22px, 30%));
+  width: 5px;
+  height: min(44px, 60%);
+  border-radius: 3px;
+  background: #fff;
+  box-shadow: 0 0 0 1px #0006;
+}
+.figure:hover .grip,
+.embed[data-selected="true"] .grip,
+.grip:focus-visible {
+  opacity: 1;
+}
+.grip:focus-visible::after {
+  box-shadow: 0 0 0 2px var(--accent-ink);
+}
+/* What the file says. It floats, so that selecting a picture moves nothing. */
+.prose .figure > code {
+  position: absolute;
+  z-index: 3;
+  left: 8px;
+  bottom: 8px;
+  max-width: calc(100% - 28px);
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--raised);
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+.no-image {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--fill);
+  color: var(--ink-2);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+.no-image > .icon {
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+.no-image > span {
+  flex: 1;
+  min-width: 0;
+}
+.no-image strong {
+  display: block;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.no-image button {
+  flex: none;
+}
+[data-over] > .prose {
+  border-radius: 6px;
+  outline: 2px dashed var(--accent-ink);
+  outline-offset: 12px;
+}
+
+/* Code in the colors of its language. */
+.prose pre[data-language]:not(.is-empty)::before {
+  content: attr(data-language);
+  display: block;
+  position: sticky;
+  left: 0;
+  width: max-content;
+  margin-bottom: 4px;
+  color: var(--ink-2);
+  font: 0.75rem / 1.4 system-ui;
+  user-select: none;
+}
+.c-word {
+  color: var(--c-word);
+  font-weight: 600;
+}
+.c-string {
+  color: var(--c-string);
+}
+.c-number {
+  color: var(--c-number);
+}
+.c-call {
+  color: var(--c-call);
+}
+.c-type {
+  color: var(--c-type);
+}
+.c-comment {
+  color: var(--c-comment);
+  font-style: italic;
+}

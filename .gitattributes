@@ -1,0 +1,2 @@
+# Line endings and byte order marks are what these files test.
+tests/fixtures/** -text

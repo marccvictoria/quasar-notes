@@ -1,0 +1,317 @@
+/* Interactive blocks. The colors inside a block come from sandbox/base.css and frames.ts. */
+.run {
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+.run:active {
+  transform: scale(0.97);
+  filter: brightness(0.94);
+}
+/* Reading: the output sits in the text with nothing around it. */
+.block-view {
+  position: relative;
+  margin: 18px 0 22px;
+}
+.block-out {
+  position: relative;
+}
+/* The page inside keeps 2px free for focus rings. This lines it up with the text again. */
+.block-out iframe {
+  display: block;
+  width: calc(100% + 4px);
+  margin-left: -2px;
+  border: 0;
+  border-radius: 4px;
+}
+[data-dragging] iframe {
+  pointer-events: none;
+}
+
+/* Tools sit in the margin, so they never cover the text or the output. */
+.block-tools {
+  position: absolute;
+  top: 0;
+  left: 100%;
+  padding-left: 8px;
+  display: grid;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity 120ms ease-out;
+}
+.block-view[data-hover] .block-tools,
+.block-tools:focus-within {
+  opacity: 1;
+}
+/* Below this, the margin is too narrow for them. */
+@media (max-width: 1060px) {
+  .block-tools {
+    top: auto;
+    bottom: 100%;
+    left: auto;
+    right: 0;
+    padding: 0 0 2px;
+    display: flex;
+  }
+  .block-tools .tool {
+    background: var(--raised);
+  }
+}
+
+.block-size {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -12px;
+  height: 12px;
+  display: grid;
+  place-items: center;
+  cursor: ns-resize;
+  touch-action: none;
+  border-radius: 6px;
+}
+.block-size i {
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--ink-2);
+  opacity: 0;
+  transition: opacity 120ms ease-out;
+}
+.block-view[data-hover] .block-size i {
+  opacity: 0.3;
+}
+.block-size:hover i,
+.block-size:focus-visible i,
+[data-dragging] .block-size i {
+  opacity: 0.8;
+}
+
+/* Waiting, or turned off */
+.block-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--fill);
+  font-size: 0.875rem;
+}
+.block-notice p {
+  flex: 1 1 280px;
+  margin: 0;
+  color: var(--ink-2);
+}
+.block-notice strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.block-notice div {
+  display: flex;
+  gap: 8px;
+}
+
+.block-problem {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-top: 10px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--bad) 9%, transparent);
+  font-size: 0.8125rem;
+}
+.prose .block-problem p,
+.block-problem p {
+  flex: 1;
+  margin: 0;
+  font-family: var(--mono);
+  line-height: 1.5;
+  color: var(--bad);
+  overflow-wrap: anywhere;
+}
+.block-problem span {
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+/* Editing */
+.block-edit {
+  margin-top: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.block-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 8px 0 14px;
+  background: var(--fill);
+  font-size: 0.8125rem;
+}
+.block-bar input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  background: none;
+  outline: none;
+  font-weight: 600;
+}
+.block-bar span {
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.code {
+  position: relative;
+  display: flex;
+  overflow: auto;
+  max-height: 440px;
+  font: 0.8125rem / 1.6 var(--mono);
+  font-variant-ligatures: none;
+}
+.prose .code pre,
+.code pre,
+.code textarea {
+  grid-area: 1 / 1;
+  margin: 0;
+  padding: 12px 16px 12px 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font: inherit;
+  line-height: inherit;
+  white-space: pre;
+  tab-size: 2;
+  overflow: hidden;
+}
+.code-lines {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  flex: none;
+  min-width: 44px;
+  padding: 12px 12px 12px 10px;
+  background: var(--bg);
+  color: var(--ink-2);
+  text-align: right;
+  user-select: none;
+  height: max-content;
+  min-height: 100%;
+}
+.code-lines span {
+  display: block;
+}
+.code-lines [data-bad] {
+  color: var(--bad);
+  font-weight: 700;
+  box-shadow: 12px 0 0 -9px var(--bad);
+}
+.code-text {
+  flex: 1 0 auto;
+  display: grid;
+  height: max-content;
+  min-height: 100%;
+}
+.code pre {
+  pointer-events: none;
+  color: var(--ink);
+}
+.code textarea {
+  width: 100%;
+  height: 100%;
+  resize: none;
+  outline: none;
+  color: transparent;
+  caret-color: var(--accent-ink);
+}
+.code textarea::selection {
+  background: color-mix(in srgb, var(--accent) 32%, transparent);
+}
+.tok-k {
+  color: var(--accent-ink);
+}
+.tok-s {
+  color: var(--good);
+}
+.tok-c {
+  color: var(--ink-2);
+  font-style: italic;
+}
+.tok-n {
+  color: color-mix(in srgb, var(--accent-ink) 55%, var(--ink));
+}
+.block-console {
+  margin: 0;
+  padding: 8px 14px 8px;
+  list-style: none;
+  max-height: 160px;
+  overflow-y: auto;
+  border-top: 1px solid var(--line);
+  font: 0.75rem / 1.7 var(--mono);
+  color: var(--ink-2);
+}
+.prose .block-console {
+  padding-left: 14px;
+}
+.block-console [data-level="error"] {
+  color: var(--bad);
+}
+
+/* In a tab */
+.block-tab {
+  height: 100%;
+  padding-top: 52px;
+  display: flex;
+  flex-direction: column;
+}
+.block-full {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.block-left {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.block-left .code {
+  flex: 1;
+  max-height: none;
+}
+.block-split {
+  flex: none;
+  width: 9px;
+  margin: 0 -4px;
+  z-index: 2;
+  cursor: ew-resize;
+  touch-action: none;
+  background: linear-gradient(var(--line), var(--line)) center / 1px 100% no-repeat;
+}
+.block-split:hover,
+.block-split:focus-visible {
+  background-size: 3px 100%;
+}
+.block-right {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.block-right .block-out {
+  flex: 1;
+  min-height: 0;
+  padding: 20px 24px;
+}
+.block-right iframe {
+  height: 100%;
+}
+.block-right .block-problem {
+  margin: 0 16px 12px;
+}

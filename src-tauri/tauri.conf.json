@@ -1,0 +1,90 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "productName": "Quasar",
+  "identifier": "app.quasar.notes",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://127.0.0.1:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist",
+    "beforeBundleCommand": "npm run notices"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "create": false,
+        "title": "Quasar",
+        "width": 1440,
+        "height": 900,
+        "minWidth": 760,
+        "minHeight": 520,
+        "dragDropEnabled": false
+      }
+    ],
+    "security": {
+      "pattern": {
+        "use": "isolation",
+        "options": {
+          "dir": "../isolation"
+        }
+      },
+      "csp": {
+        "default-src": "'self' quasar-sandbox: http://quasar-sandbox.localhost",
+        "script-src": "'self'",
+        "style-src": "'self' 'unsafe-inline'",
+        "img-src": "'self' data: blob:",
+        "connect-src": "'self' ipc: http://ipc.localhost",
+        "worker-src": "'self' blob:",
+        "object-src": "'none'",
+        "base-uri": "'none'",
+        "form-action": "'none'",
+        "font-src": "'self'",
+        "media-src": "'self' blob:",
+        "manifest-src": "'none'"
+      }
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "deb",
+      "appimage"
+    ],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "category": "Education",
+    "shortDescription": "Notes you can run and remember",
+    "longDescription": "Quasar keeps your notes as plain Markdown files in a folder you choose, runs the code in them and helps you remember what they say.",
+    "license": "AGPL-3.0-only",
+    "licenseFile": "../LICENSE",
+    "linux": {
+      "deb": {
+        "section": "editors",
+        "depends": [
+          "gstreamer1.0-plugins-good"
+        ],
+        "recommends": [
+          "gstreamer1.0-plugins-bad",
+          "gstreamer1.0-libav"
+        ],
+        "files": {
+          "/usr/share/doc/quasar/copyright": "../LICENSE",
+          "/usr/share/doc/quasar/THIRD-PARTY.txt": "../target/notices/THIRD-PARTY.txt"
+        }
+      },
+      "appimage": {
+        "bundleMediaFramework": true,
+        "files": {
+          "/usr/share/doc/quasar/copyright": "../LICENSE",
+          "/usr/share/doc/quasar/THIRD-PARTY.txt": "../target/notices/THIRD-PARTY.txt"
+        }
+      }
+    }
+  }
+}

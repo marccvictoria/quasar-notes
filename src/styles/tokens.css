@@ -1,0 +1,119 @@
+/* Colors and themes. src/features/settings/theme.ts repeats the surface colors, so change both.
+   It also sets --accent, --on-accent and --accent-ink. */
+:root {
+  --accent: #f59a23;
+  --accent-ink: #8a4a00;
+  --on-accent: #000000;
+  --mono: "JetBrains Mono Variable", ui-monospace, Menlo, monospace;
+  --math: "STIX Two Text", "Cambria Math", Georgia, serif;
+  font:
+    100% / 1.5 "SF Pro Text",
+    "SF Pro",
+    system-ui,
+    -apple-system,
+    sans-serif;
+}
+[data-theme="light"] {
+  --bg: #ffffff;
+  --side: #f0f0f2;
+  --raised: #ffffff;
+  --ink: #1d1d1f;
+  --ink-2: #5c5c63;
+  --line: rgba(0, 0, 0, 0.1);
+  --fill: rgba(0, 0, 0, 0.055);
+  --fill-2: rgba(0, 0, 0, 0.1);
+  --glass: rgba(246, 246, 248, 0.66);
+  --paper: #ffffff;
+  --desk: #e6e6e9;
+  --sky: #f3f3f1;
+  --sky-ink: #26262c;
+  --sky-line: rgba(38, 38, 44, 0.3);
+  --bad: #b3261a;
+  --good: #22743d;
+  --shadow: 0 24px 70px rgba(0, 0, 0, 0.26), 0 2px 8px rgba(0, 0, 0, 0.1);
+  --c-word: #a3208c;
+  --c-string: #b3331d;
+  --c-number: #1f4fc4;
+  --c-call: #1d6a72;
+  --c-type: #6a3fb5;
+  --c-comment: #63707a;
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  --bg: #1c1c1e;
+  --side: #28282b;
+  --raised: #2c2c2f;
+  --ink: #f2f2f4;
+  --ink-2: #a8a8b0;
+  --line: rgba(255, 255, 255, 0.12);
+  --fill: rgba(255, 255, 255, 0.07);
+  --fill-2: rgba(255, 255, 255, 0.13);
+  --glass: rgba(44, 44, 48, 0.62);
+  --paper: #2a2a2d;
+  --desk: #141416;
+  --sky: #0c0c11;
+  --sky-ink: #eeeef4;
+  --sky-line: rgba(238, 238, 244, 0.26);
+  --bad: #ff8d7e;
+  --good: #74c98c;
+  --shadow: 0 24px 70px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.3);
+  --c-word: #ff8fd0;
+  --c-string: #ff9c86;
+  --c-number: #a9c4ff;
+  --c-call: #7fd8d4;
+  --c-type: #cdb0ff;
+  --c-comment: #98a2ac;
+  color-scheme: dark;
+}
+[data-theme="light"][data-family="ember"] {
+  --bg: #fdfaf6;
+  --side: #f2eae0;
+  --raised: #fffdfa;
+  --ink: #231a12;
+  --ink-2: #67594b;
+  --glass: rgba(250, 243, 234, 0.66);
+  --paper: #fffdfa;
+  --desk: #e8ddd0;
+  --sky: #f5ecdf;
+  --sky-ink: #33261a;
+  --sky-line: rgba(70, 48, 28, 0.34);
+}
+[data-theme="dark"][data-family="ember"] {
+  --bg: #1c1713;
+  --side: #29211b;
+  --raised: #2d251e;
+  --ink: #f3eae0;
+  --ink-2: #b8a898;
+  --glass: rgba(52, 42, 34, 0.62);
+  --paper: #2a221c;
+  --desk: #120e0b;
+  --sky: #0f0a08;
+  --sky-ink: #f7ebdc;
+  --sky-line: rgba(247, 225, 200, 0.26);
+}
+[data-theme="light"][data-family="nebula"] {
+  --bg: #fafaff;
+  --side: #ececf8;
+  --raised: #ffffff;
+  --ink: #1a1b33;
+  --ink-2: #55577a;
+  --glass: rgba(240, 240, 252, 0.66);
+  --paper: #ffffff;
+  --desk: #dfe0f1;
+  --sky: #edeefa;
+  --sky-ink: #23254a;
+  --sky-line: rgba(40, 44, 96, 0.3);
+}
+[data-theme="dark"][data-family="nebula"] {
+  --bg: #14152a;
+  --side: #1e2040;
+  --raised: #23254a;
+  --ink: #eeeffc;
+  --ink-2: #a6a9d0;
+  --glass: rgba(38, 41, 82, 0.6);
+  --paper: #20223f;
+  --desk: #0c0d1d;
+  --sky: #090a1c;
+  --sky-ink: #eceeff;
+  --sky-line: rgba(200, 206, 255, 0.28);
+}

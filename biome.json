@@ -1,0 +1,46 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  "files": {
+    "includes": [
+      "**",
+      "!prototypes",
+      "!**/*.md",
+      "!assets",
+      "!src-tauri",
+      "!src/ipc/generated",
+      "!website/public",
+      "!website/src/examples",
+      "!website/src/data"
+    ]
+  },
+  "formatter": { "indentStyle": "space", "indentWidth": 2, "lineWidth": 120 },
+  "javascript": { "formatter": { "quoteStyle": "single", "arrowParentheses": "asNeeded" } },
+  "linter": {
+    "rules": {
+      "preset": "recommended",
+      "suspicious": { "noExplicitAny": "error" },
+      "correctness": { "useExhaustiveDependencies": "error", "useHookAtTopLevel": "error" },
+      "style": {
+        "noDescendingSpecificity": "off",
+        "noRestrictedImports": {
+          "level": "error",
+          "options": {
+            "paths": {
+              "@tauri-apps/api": "Use src/ipc.",
+              "@tauri-apps/api/core": "Use src/ipc.",
+              "@tauri-apps/api/event": "Use src/ipc."
+            }
+          }
+        }
+      }
+    }
+  },
+  "overrides": [
+    { "includes": ["src/ipc/**"], "linter": { "rules": { "style": { "noRestrictedImports": "off" } } } },
+    {
+      "includes": ["website/**/*.astro"],
+      "linter": { "rules": { "correctness": { "noUnusedImports": "off", "noUnusedVariables": "off" } } }
+    }
+  ]
+}

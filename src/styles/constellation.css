@@ -1,0 +1,199 @@
+/* From the approved prototype. Stars, links and names are drawn in features/constellation/paint.ts. */
+.sky-panel {
+  position: relative;
+}
+.sky-full {
+  position: absolute;
+  z-index: 4;
+  overflow: hidden;
+  background: var(--sky);
+}
+.sky-full .sky-panel,
+.sky-full .sky {
+  height: 100%;
+  border-radius: 0;
+}
+.sky {
+  position: relative;
+  height: var(--tall, 320px);
+  border-radius: 18px;
+  overflow: clip;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  background: var(--sky);
+  color: var(--sky-ink);
+  font-size: 0.75rem;
+  --px: 0px;
+  --py: 0px;
+  --vx: 0px;
+  --vy: 0px;
+}
+.sky[data-grip] {
+  cursor: grabbing;
+}
+.sky canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.dust {
+  position: absolute;
+  inset: -48px;
+  width: calc(100% + 96px);
+  height: calc(100% + 96px);
+  fill: var(--sky-ink);
+  opacity: 0.42;
+  translate: var(--vx) var(--vy);
+  transform: translate(var(--px), var(--py));
+  transition: transform 300ms ease-out;
+}
+[data-theme="light"] .dust {
+  opacity: 0.28;
+}
+.twinkle {
+  /* In steps too small to see. A smooth change would redraw the window 60 times a second, forever. */
+  animation: twinkle 7s steps(18) infinite;
+}
+.pane:not([data-active="true"]) .twinkle,
+.dust[data-away] .twinkle {
+  animation-play-state: paused;
+}
+@keyframes twinkle {
+  50% {
+    opacity: 0.25;
+  }
+}
+.star {
+  position: absolute;
+  left: -22px;
+  top: -22px;
+  width: 44px;
+  height: 44px;
+  pointer-events: none;
+}
+.sky-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  padding: 0 24px;
+  text-align: center;
+  font-size: 0.9375rem;
+  opacity: 0.75;
+}
+.sky-tools {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--raised) 82%, transparent);
+  backdrop-filter: blur(16px) saturate(170%);
+  box-shadow:
+    0 1px 6px rgba(0, 0, 0, 0.14),
+    0 0 0 1px var(--line);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms ease-out;
+}
+.sky-panel:hover .sky-tools,
+.sky-panel:has(:focus-visible) .sky-tools {
+  opacity: 1;
+  pointer-events: auto;
+}
+@media (pointer: coarse) {
+  .sky-tools {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+.sky-tools .tool {
+  width: 28px;
+  height: 26px;
+  color: var(--ink);
+}
+.sky-tools .icon {
+  width: 16px;
+  height: 16px;
+}
+.legend-wrap {
+  position: relative;
+}
+.legend {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 9px);
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 8px 16px 8px 8px;
+  list-style: none;
+  border-radius: 11px;
+  background: var(--raised);
+  box-shadow:
+    0 6px 22px rgba(0, 0, 0, 0.2),
+    0 0 0 1px var(--line);
+  font-size: 0.8125rem;
+  color: var(--ink);
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  scale: 0.96;
+  transform-origin: calc(100% - 14px) 0;
+  transition:
+    opacity 120ms,
+    scale 160ms ease-out,
+    visibility 120ms;
+}
+.legend-wrap:hover .legend,
+.legend-wrap:has(:focus-visible) .legend {
+  opacity: 1;
+  visibility: visible;
+  scale: 1;
+}
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.legend .note {
+  max-width: 24ch;
+  padding: 6px 0 2px 6px;
+  color: var(--ink-2);
+  white-space: normal;
+}
+.dot {
+  width: 22px;
+  height: 22px;
+  overflow: visible;
+}
+.core {
+  fill: var(--ink);
+}
+.halo {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 2;
+}
+[data-glow="plain"] .core {
+  opacity: 0.75;
+}
+[data-glow="folder"] .core {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+[data-glow="due"] .core {
+  opacity: 0.55;
+}
+[data-glow="due"] .halo {
+  stroke: var(--accent);
+}
+[data-glow="bright"] .halo {
+  fill: color-mix(in srgb, var(--accent) 42%, transparent);
+}

@@ -1,0 +1,222 @@
+/* Opening */
+.welcome {
+  flex: 1;
+  overflow-y: auto;
+  display: grid;
+  place-items: center;
+  padding: 48px 24px 88px;
+}
+.welcome-box {
+  width: min(440px, 100%);
+  min-height: 520px;
+}
+.welcome-box img {
+  display: block;
+  border-radius: 16px;
+  margin-bottom: 22px;
+}
+.welcome h1 {
+  font-size: 1.75rem;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  margin-bottom: 8px;
+  outline: none;
+}
+.welcome p {
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+.welcome p b {
+  color: var(--ink);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.welcome .fine {
+  margin-top: 18px;
+  font-size: 0.8125rem;
+}
+.welcome code {
+  font: 0.9em var(--mono);
+}
+.choices {
+  display: grid;
+  gap: 10px;
+  margin-top: 22px;
+}
+.choices button,
+.recent .vault {
+  width: 100%;
+  border-radius: 12px;
+}
+.choices button {
+  display: flex;
+  gap: 14px;
+  padding: 14px 16px;
+  background: var(--fill);
+  color: var(--ink-2);
+  font-size: 0.875rem;
+}
+.choices button:hover {
+  background: var(--fill-2);
+}
+.choices button:active {
+  transform: scale(0.985);
+}
+.choices .icon {
+  width: 22px;
+  height: 22px;
+  color: var(--accent-ink);
+}
+.choices strong {
+  display: block;
+  font-size: 0.9375rem;
+  color: var(--ink);
+}
+.recent {
+  margin: 18px -12px 0;
+}
+.recent > div {
+  position: relative;
+}
+.recent .vault {
+  padding: 8px 48px 8px 12px;
+}
+.recent .vault:hover:not(:disabled),
+.recent > div:hover .vault:not(:disabled) {
+  background: var(--fill);
+}
+.recent .vault:active:not(:disabled) {
+  background: var(--fill-2);
+}
+.recent .forget {
+  position: absolute;
+  top: calc(50% - 14px);
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  color: var(--ink-2);
+  opacity: 0;
+}
+.recent > div:hover .forget,
+.recent .forget:focus-visible,
+.recent .vault:focus-visible + .forget,
+.recent .vault:disabled + .forget {
+  opacity: 1;
+}
+.recent .forget:hover {
+  background: var(--fill-2);
+  color: var(--ink);
+}
+.recent .forget:active {
+  transform: scale(0.94);
+}
+.recent .forget .icon {
+  width: 16px;
+  height: 16px;
+}
+.recent strong {
+  display: block;
+  font-size: 0.9375rem;
+}
+.recent span {
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+}
+.recent :disabled strong {
+  color: var(--ink-2);
+  font-weight: 500;
+}
+.field {
+  display: grid;
+  gap: 6px;
+  margin-top: 16px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.field input {
+  height: 38px;
+  border: 0;
+  border-radius: 9px;
+  padding: 0 12px;
+  background: var(--fill);
+  font-size: 0.9375rem;
+  font-weight: 400;
+}
+.where {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 38px;
+  padding-left: 12px;
+  border-radius: 9px;
+  background: var(--fill);
+  font-size: 0.9375rem;
+  font-weight: 400;
+}
+.where .secondary {
+  margin-right: 5px;
+}
+.welcome .error {
+  color: var(--bad);
+}
+.buttons {
+  display: flex;
+  gap: 10px;
+  margin-top: 22px;
+}
+.primary:disabled {
+  opacity: 0.45;
+}
+.counted {
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 14px;
+}
+.welcome .progress {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--fill-2);
+  overflow: hidden;
+}
+.welcome .progress i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: 0 0;
+  transition: none;
+}
+.backups {
+  border: 0;
+  margin: 18px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.backups label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--fill);
+  font-size: 0.875rem;
+}
+.backups label:has(:checked) {
+  box-shadow: inset 0 0 0 2px var(--accent-ink);
+}
+.backups input {
+  margin: 0;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent-ink);
+}
+.backups strong {
+  flex: 1;
+  font-weight: 500;
+}
+.backups span {
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+}

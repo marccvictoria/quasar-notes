@@ -1,0 +1,50 @@
+@media (max-width: 1100px) {
+  .content {
+    padding-inline: 22px;
+  }
+  .board {
+    gap: 30px 28px;
+  }
+  .widget {
+    grid-column: span var(--narrow);
+  }
+  .heat i {
+    aspect-ratio: auto;
+    height: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* biome-ignore-start lint/complexity/noImportantStyles: it has to win over every animation. */
+  *,
+  *::before,
+  *::after {
+    /* Even the shortest one would leave a tab hidden for a moment after it comes to the front, and
+       what is hidden can't have the keyboard. */
+    transition: none !important;
+    animation: none !important;
+  }
+  /* biome-ignore-end lint/complexity/noImportantStyles: see above. */
+}
+@media (prefers-reduced-transparency: reduce) {
+  .toolbar {
+    background: var(--bg);
+    backdrop-filter: none;
+  }
+  [data-glass="true"] .floating {
+    background: var(--raised);
+    backdrop-filter: none;
+  }
+}
+@media (prefers-contrast: more) {
+  [data-theme] {
+    --line: currentColor;
+    --ink-2: var(--ink);
+  }
+  .toolbar {
+    background: var(--bg);
+  }
+  [data-glass="true"] .floating {
+    background: var(--raised);
+    backdrop-filter: none;
+  }
+}

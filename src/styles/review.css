@@ -1,0 +1,320 @@
+.review {
+  width: min(600px, 100%);
+  min-height: 400px;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--raised);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  padding: 14px;
+  outline: none;
+}
+.review .bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-left: 10px;
+  font-size: 0.8125rem;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.review-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.review .bar :is(.grow, h2) {
+  flex: 1;
+}
+.review .bar h2 {
+  color: var(--ink);
+  font-size: 1.0625rem;
+  letter-spacing: -0.01em;
+}
+.text-button {
+  padding: 5px 10px;
+  border-radius: 7px;
+  color: var(--accent-ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.text-button:hover {
+  background: var(--fill);
+}
+.text-button:active {
+  background: var(--fill-2);
+}
+.review .bar .text-button {
+  margin-left: -10px;
+}
+.start-body {
+  flex: 1;
+  min-height: 0;
+  padding: 10px 10px 8px;
+  overflow-y: auto;
+}
+.today {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px;
+  border-radius: 14px;
+  background: var(--fill);
+}
+.today > div {
+  flex: 1;
+}
+.today strong {
+  display: block;
+  font-size: 1.1875rem;
+  letter-spacing: -0.014em;
+}
+.today span,
+.start li span {
+  color: var(--ink-2);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+.start h3 {
+  margin: 22px 0 4px 2px;
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.start ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.start li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 6px 2px;
+  border-top: 1px solid var(--line);
+}
+.start li:first-child {
+  border-top: 0;
+}
+.start li > div {
+  flex: 1;
+  min-width: 0;
+}
+.start li strong {
+  display: block;
+  overflow: hidden;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.note-below {
+  margin: 12px 2px 0;
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+  text-wrap: pretty;
+}
+.no-cards {
+  padding: 90px 40px;
+  text-align: center;
+}
+.no-cards p {
+  margin-top: 4px;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+.step {
+  padding: 12px 18px;
+  white-space: nowrap;
+}
+.progress {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--fill-2);
+  overflow: hidden;
+}
+.progress i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left;
+  transition: transform 300ms ease-out;
+}
+.face {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 34px 34px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: flex-start;
+}
+/* Centers short cards. Unlike `justify-content`, it keeps the top of long ones in reach. */
+.face::before,
+.face::after {
+  content: "";
+  margin-block: auto;
+}
+.face > * {
+  flex: none;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.face h2 {
+  font-size: 1.5rem;
+  line-height: 1.25;
+  letter-spacing: -0.016em;
+  text-wrap: balance;
+}
+.face p,
+.answer {
+  font-size: 1.125rem;
+  color: var(--ink-2);
+}
+.face :is(h2, .answer) {
+  white-space: pre-line;
+}
+.face :is(h2, .answer) > span {
+  display: block;
+}
+.face :is(h2, .answer) > span + span {
+  margin-top: 0.5em;
+}
+.face .formula {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.source-link {
+  padding: 0;
+  color: var(--accent-ink);
+  font-size: 0.875rem;
+}
+.source-link:hover {
+  text-decoration: underline;
+}
+.review-problem {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 0 10px 12px;
+  color: var(--bad);
+  font-size: 0.8125rem;
+  text-wrap: pretty;
+}
+.review-problem .quiet {
+  flex: none;
+}
+.review footer {
+  display: flex;
+  gap: 8px;
+}
+.wide {
+  width: 100%;
+  padding: 12px;
+  text-align: center;
+}
+.rate {
+  flex: 1;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--fill);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  font-size: 0.9375rem;
+}
+.rate span {
+  font-size: 0.8125rem;
+  color: var(--ink-2);
+  grid-row: 2;
+}
+.rate:hover {
+  background: var(--fill-2);
+}
+.rate:active {
+  transform: scale(0.97);
+}
+.card-q em {
+  font-style: normal;
+  font-weight: 500;
+  font-size: 0.75rem;
+  color: var(--accent-ink);
+  white-space: nowrap;
+}
+.score {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 20px 0 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.score h2 {
+  font-size: 1.5rem;
+  letter-spacing: -0.016em;
+}
+.score p {
+  color: var(--ink-2);
+  font-size: 0.875rem;
+}
+.due {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  text-align: right;
+}
+.due strong,
+.due span {
+  display: block;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.due span {
+  color: var(--ink-2);
+  font-size: 0.875rem;
+}
+.meteors {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+/* Always night, in every theme. */
+.space {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: #05040a;
+  color: #f6f3ee;
+  outline: none;
+}
+.space canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.space-text {
+  position: absolute;
+  inset: 72% 24px auto;
+  text-align: center;
+}
+.space-text h2 {
+  font-size: 2.25rem;
+  line-height: 1.15;
+  letter-spacing: -0.022em;
+}
+.space-text p {
+  margin: 6px 0 20px;
+  color: #c9c4bd;
+}
+.space :focus-visible {
+  outline-color: #ffffff;
+}
