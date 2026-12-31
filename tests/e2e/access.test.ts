@@ -170,6 +170,8 @@ for (const look of ['Light', 'Dark'])
       'Review',
       'Shortcuts',
       'Celebrations',
+      'About',
+      // Last, because Export is there.
       'Vault',
     ]) {
       await click('.settings nav button', section);

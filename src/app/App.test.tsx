@@ -42,6 +42,7 @@ const preferences: ipc.Preferences = {
   avatar: 'glasses',
   avatarLight: 'clock',
   photo: null,
+  checkUpdates: false,
 };
 const start: ipc.Start = {
   version: '0.1.0',
@@ -68,6 +69,7 @@ const button = (name: string | RegExp) => screen.getByRole('button', { name });
 beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(ipc.start).mockResolvedValue(start);
+  vi.mocked(ipc.about).mockReturnValue(new Promise(() => {}));
   vi.mocked(ipc.openVault).mockResolvedValue({ status: 'ready' });
   vi.mocked(ipc.vault).mockResolvedValue(vault);
   vi.mocked(ipc.reviews).mockResolvedValue({ due: [], waiting: 0, reviewed: 0, history: [], known: [], streak: 0 });

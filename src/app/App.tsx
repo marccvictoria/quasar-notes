@@ -1,6 +1,7 @@
 import { MotionConfig } from 'motion/react';
 import { useCallback, useEffect, useState } from 'react';
 import { usePreferences } from '../features/settings/usePreferences';
+import { useUpdates } from '../features/settings/useUpdates';
 import { Welcome } from '../features/welcome/Welcome';
 import * as ipc from '../ipc';
 import { explain } from '../lib/words';
@@ -41,6 +42,7 @@ function Ready({ start, onStart }: { start: ipc.Start; onStart: (start: ipc.Star
   const [problem, setProblem] = useState('');
   const onFailure = useCallback((error: unknown) => setProblem(`Your settings weren’t saved. ${explain(error)}`), []);
   const { preferences, set, theme } = usePreferences(start.preferences, onFailure);
+  const updates = useUpdates(preferences.checkUpdates);
   const [vault, setVault] = useState<ipc.VaultView | null>(null);
   const [launching, setLaunching] = useState(true);
   const onSwitch = async () => {
@@ -59,6 +61,7 @@ function Ready({ start, onStart }: { start: ipc.Start; onStart: (start: ipc.Star
           set={set}
           theme={theme}
           home={start.home}
+          updates={updates}
           onSwitchVault={onSwitch}
         />
       ) : (

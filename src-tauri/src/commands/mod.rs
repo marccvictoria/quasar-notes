@@ -14,6 +14,7 @@ pub mod e2e;
 pub mod library;
 pub mod review;
 pub mod transfer;
+pub mod updates;
 pub mod vault;
 
 use quasar_core::{Error, Workspace};

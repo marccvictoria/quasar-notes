@@ -20,12 +20,16 @@ quasar-core = { path = "../crates/quasar-core" }
 # Shows Windows paths the way people write them. Tauri brings it along anyway.
 dunce = "1"
 getrandom = "0.4"
+# Compares version numbers, as Tauri does.
+semver = "1"
 serde = { version = "1", features = ["derive"] }
 tauri = { version = "2.13.1", features = ["isolation"] }
 # The interface gets no permission for these plugins. Only Rust uses them.
 tauri-plugin-dialog = "2"
 tauri-plugin-opener = "2"
 tauri-plugin-single-instance = "2"
+# Finds, checks and installs new versions. Without `zip`: the installers are not packed again.
+tauri-plugin-updater = { version = "2.14", default-features = false, features = ["rustls-tls"] }
 tracing = "0.1"
 # Titles and pictures of videos. Only `youtube.rs` uses it.
 ureq = "3.6"
@@ -40,6 +44,7 @@ webkit2gtk-sys = { version = "3.1", features = ["v2_42"] }
 # The versions Tauri uses, for the same reason.
 [target.'cfg(windows)'.dependencies]
 webview2-com = "0.39"
+windows-version = "0.1"
 windows = { version = "0.62", features = [
     "Win32_Foundation",
     "Win32_System_Diagnostics_ToolHelp",

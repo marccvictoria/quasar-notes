@@ -44,6 +44,7 @@ const preferences: ipc.Preferences = {
   avatar: 'glasses',
   avatarLight: 'clock',
   photo: null,
+  checkUpdates: false,
 };
 const card = (question: string, answer = 'Because'): ipc.DueCard => ({
   key: `key of ${question}`,
@@ -74,6 +75,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   // Not drawn here. The scenes then end at once.
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+  vi.mocked(ipc.about).mockReturnValue(new Promise(() => {}));
   vi.mocked(ipc.start).mockResolvedValue({
     version: '0.1.0',
     preferences,

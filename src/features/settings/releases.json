@@ -1,0 +1,26 @@
+[
+  {
+    "version": "0.2.0",
+    "date": null,
+    "added": [
+      "Bookshelf: your PDFs on pixel art shelves, with pets, decorations and lamps.",
+      "PDFs open at the page where you stopped.",
+      "Pin tabs, and gather them in named, colored groups.",
+      "Drag to-dos into order, or from one list to another.",
+      "Select several Library items to give them a topic or delete them together.",
+      "Quasar can check for new versions, here in Settings."
+    ],
+    "fixed": [
+      "Pasting a copied picture works on Ubuntu 24.04.",
+      "On Windows, saving no longer fails when a virus scanner has the note open.",
+      "The close button of a PDF stays in view.",
+      "Empty lines are still there when you open a note again."
+    ]
+  },
+  {
+    "version": "0.1.0",
+    "date": "2026-12-28",
+    "added": ["The first release, for Linux and Windows."],
+    "fixed": []
+  }
+]

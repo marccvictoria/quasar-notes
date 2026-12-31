@@ -43,6 +43,7 @@ const preferences: ipc.Preferences = {
   avatar: 'glasses',
   avatarLight: 'clock',
   photo: null,
+  checkUpdates: false,
 };
 const none: ipc.Reviews = { due: [], waiting: 0, reviewed: 0, history: Array(84).fill(0), known: [], streak: 0 };
 const failure = (code: string) => ({ code, message: 'for the log' });
@@ -51,6 +52,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   // Not drawn here. The scenes then end at once.
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+  vi.mocked(ipc.about).mockReturnValue(new Promise(() => {}));
   vi.mocked(ipc.start).mockResolvedValue({
     version: '0.1.0',
     preferences,

@@ -11,6 +11,7 @@
     "notices": "node scripts/notices.mjs",
     "sample": "node scripts/sample.mjs",
     "packages": "scripts/linux-packages.sh",
+    "release-files": "node scripts/release.mjs",
     "prepare": "npm run build:sandbox",
     "tauri": "tauri",
     "typecheck": "tsc --noEmit",

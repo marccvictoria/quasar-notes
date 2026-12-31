@@ -22,6 +22,8 @@ interface Props extends Omit<TreeProps, 'hidden' | 'current' | 'onBusy' | 'comma
   /** Cards to review today. */
   due: number;
   go: (view: View, inNewTab: boolean) => void;
+  /** There is a newer version of Quasar. */
+  hasUpdate: boolean;
   onSearch: () => void;
   onReview: () => void;
   onSettings: () => void;
@@ -34,6 +36,7 @@ export function Sidebar({
   preferences,
   docked,
   due,
+  hasUpdate,
   go,
   onSearch,
   onReview,
@@ -193,6 +196,7 @@ export function Sidebar({
             <Avatar id={preferences.avatar} photo={preferences.photo} light={preferences.avatarLight} size={30} />
           )}
           <span>{preferences.name || 'Settings'}</span>
+          {hasUpdate && <i className="news-dot" role="img" aria-label="Update available" />}
           <Icon name="gear" />
         </button>
       </motion.nav>

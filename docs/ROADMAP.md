@@ -103,6 +103,13 @@ Screens the prototype doesn't have get a small prototype and approval before the
 - Ctrl+click and Shift+click select tabs, which can then be moved, grouped, pinned or closed together.
 - To-dos are dragged by their grip, within a list or to another one. Alt with an arrow key moves them with the keyboard, within their list.
 
+## Decided for updates (2026-12-31)
+
+- Settings has an About section: the version, what changed in each one, what Quasar can do, and details to copy into a report.
+- Quasar looks for updates when asked to. A daily check can be turned on and is off at first.
+- An update is a dot beside Settings, never a message over the notes. It installs only after a click.
+- The Windows installer and the AppImage update themselves. For a `.deb` or another package, Quasar opens the download page.
+
 ## Accessibility
 
 `tests/e2e/access.test.ts` checks every screen in light and dark with axe, and goes through the window with Tab. Not tried yet: listening to it with a screen reader.

@@ -7,6 +7,7 @@ mod guard;
 mod player;
 mod protocols;
 mod state;
+mod updates;
 mod webview;
 mod youtube;
 
@@ -118,6 +119,11 @@ macro_rules! handler {
             commands::app::open_link,
             commands::app::close_window,
             commands::app::keep_open,
+            commands::updates::about,
+            commands::updates::check_for_update,
+            commands::updates::download_update,
+            commands::updates::stop_update,
+            commands::updates::install_update,
             commands::vault::vault,
             commands::vault::save_session,
             commands::vault::read_note,
@@ -229,6 +235,7 @@ fn main() -> tauri::Result<()> {
 
     let builder = builder
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .register_uri_scheme_protocol(protocols::sandbox::SCHEME, |context, request| {
             let state = context.app_handle().state::<AppState>();
             protocols::sandbox::respond(&state.running, &request)

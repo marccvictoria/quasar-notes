@@ -15,6 +15,7 @@ use tauri::{AppHandle, Emitter, Manager, Runtime};
 use crate::commands::transfer::Transfer;
 use crate::guard::Running;
 use crate::player::Player;
+use crate::updates::Updates;
 
 /// Sent when the user closes the window, so that the interface can save first.
 const CLOSING: &str = "closing";
@@ -40,6 +41,7 @@ pub struct AppState {
     pub running: Running,
     /// Imports and exports. Apart from the rest, so that they can be stopped while they run.
     pub transfer: Transfer,
+    pub updates: Updates,
     /// Plays videos in the window.
     pub player: Player,
     /// True between pressing Record and the system's question about the microphone.
@@ -89,6 +91,7 @@ impl AppState {
             closing: AtomicBool::new(false),
             running: Running::default(),
             transfer: Transfer::default(),
+            updates: Updates::default(),
             player,
             microphone: AtomicBool::new(false),
         }

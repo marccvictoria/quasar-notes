@@ -9,6 +9,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::Result;
 use crate::error::IoContext;
+use crate::updates::LastCheck;
 
 const MOST_RECENT: usize = 8;
 /// Far more than there are actions, and longer than any of their keys.
@@ -25,6 +26,8 @@ pub struct Settings {
     pub preferences: Preferences,
     /// Vaults opened before, latest first.
     pub recent: Vec<PathBuf>,
+    /// The last time Quasar asked for a newer version.
+    pub last_check: Option<LastCheck>,
 }
 
 /// A color for each stage of a note, as `#rrggbb`.
@@ -141,6 +144,8 @@ pub struct Preferences {
     /// by topic until the user changes it.
     #[cfg_attr(feature = "types", ts(type = "'none' | 'topic' | 'kind'"))]
     pub library_group: String,
+    /// Ask for a newer version once a day.
+    pub check_updates: bool,
     /// The user's name.
     pub name: String,
     /// Show the avatar in the sidebar and on the dashboard.
@@ -178,6 +183,8 @@ impl Default for Preferences {
             shortcuts: BTreeMap::new(),
             library_layout: "grid".to_owned(),
             library_group: "none".to_owned(),
+            // Quasar only goes online when the user asks it to.
+            check_updates: false,
             name: String::new(),
             show_avatar: true,
             avatar: "glasses".to_owned(),

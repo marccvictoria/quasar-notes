@@ -81,6 +81,10 @@ libraryLayout: 'grid' | 'list' | 'shelf',
  */
 libraryGroup: 'none' | 'topic' | 'kind', 
 /**
+ * Ask for a newer version once a day.
+ */
+checkUpdates: boolean, 
+/**
  * The user's name.
  */
 name: string, 

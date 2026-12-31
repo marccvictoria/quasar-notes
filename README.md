@@ -90,7 +90,9 @@ Get-FileHash Quasar_0.1.0_x64-setup.exe
 
 ### Update
 
-Quasar doesn't update itself. Close it, download the new version and install it the same way. With the AppImage, replace the old file.
+From version 0.2.0 on, open **Settings → About** and choose **Check for updates**. The Windows version and the AppImage then update themselves. If you installed the `.deb`, Quasar opens the download page, and you install the new file the same way.
+
+Version 0.1.0 can't do this yet. Close it, download the new version and install it the same way. With the AppImage, replace the old file.
 
 ## Features
 
@@ -132,7 +134,7 @@ The page shown is from [*Astronomy 2e*](https://openstax.org/details/books/astro
 
 - Notes and Library files stay in your folder. Review history is in a local database, with backups saved in the same folder as the notes.
 - Export everything as a zip file, or import notes from files, folders and zip files.
-- Quasar goes online only for YouTube: titles, thumbnails and playing videos.
+- Quasar goes online only for YouTube (titles, thumbnails and playing videos) and, when you ask for it, to look for updates on GitHub.
 
 ## Status
 

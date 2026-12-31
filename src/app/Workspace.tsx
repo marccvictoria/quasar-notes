@@ -21,6 +21,7 @@ import { Palette } from '../features/search/Palette';
 import { type Section, Settings } from '../features/settings/Settings';
 import type { Theme } from '../features/settings/theme';
 import type { SetPreferences } from '../features/settings/usePreferences';
+import type { Updates } from '../features/settings/useUpdates';
 import { Sidebar } from '../features/sidebar/Sidebar';
 import type { TreeCommands } from '../features/sidebar/Tree';
 import { Transfer } from '../features/transfer/Transfer';
@@ -61,6 +62,7 @@ interface Props {
   set: SetPreferences;
   theme: Theme;
   home: string | null;
+  updates: Updates;
   onSwitchVault: () => void;
 }
 
@@ -68,7 +70,7 @@ interface Props {
 const writeIn = (tab: number) => document.querySelector<HTMLElement>(`#pane-${tab} .ProseMirror`)?.focus();
 
 /** The window with a vault open: sidebar, tabs, and whatever the tabs show. */
-export function Workspace({ first, preferences, set, theme, home, onSwitchVault }: Props) {
+export function Workspace({ first, preferences, set, theme, home, updates, onSwitchVault }: Props) {
   const tabs = useTabs(first.session);
   const { go, step, open, close: closeTab, reopen, pick, follow: followTabs, openOnce } = tabs;
   const latestTabs = useRef(tabs.tabs);
@@ -361,6 +363,7 @@ export function Workspace({ first, preferences, set, theme, home, onSwitchVault 
               preferences={preferences}
               docked={docked}
               due={reviews.due.length}
+              hasUpdate={updates.found !== null}
               closed={closed}
               setClosed={setClosed}
               go={show}
@@ -369,7 +372,7 @@ export function Workspace({ first, preferences, set, theme, home, onSwitchVault 
               onNamed={() => writeIn(tabs.active)}
               onSearch={togglePalette}
               onReview={() => openReview()}
-              onSettings={() => openSettings()}
+              onSettings={() => openSettings(updates.found ? 'About' : undefined)}
               onDock={() => setDocked(true)}
             />
             <div className="stage" ref={stage} style={{ '--share': share } as CSSProperties}>
@@ -579,6 +582,8 @@ export function Workspace({ first, preferences, set, theme, home, onSwitchVault 
                   onPreview={() => setSpace({ detail: 'This plays when you finish the day’s cards.' })}
                   onSwitchVault={() => void leave(onSwitchVault)}
                   transfers={transfers}
+                  updates={updates}
+                  onInstall={() => void leave(updates.install)}
                   onClose={closeOverlay}
                 />
               )}

@@ -283,3 +283,26 @@ jobs:
           path: target/release/bundle/nsis/*-setup.exe
           if-no-files-found: error
           retention-days: 7
+      - name: Install an older test version
+        shell: pwsh
+        run: |
+          mkdir new
+          Copy-Item target/release/bundle/nsis/*-setup.exe new/update.exe
+          # The test's own server has no encryption, which a finished build refuses.
+          '{"version":"0.0.9","plugins":{"updater":{"dangerousInsecureTransportProtocol":true}}}' | Set-Content older.json
+          npx tauri build --features e2e --config older.json
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Start-Process target/release/bundle/nsis/Quasar_0.0.9_x64-setup.exe -ArgumentList '/S' -Wait
+          (Get-Item "$env:LOCALAPPDATA/Quasar/quasar.exe").VersionInfo.ProductVersion
+      - name: Get the driver for the Edge that shows the window
+        run: |
+          edge=$(ls -d "/c/Program Files (x86)/Microsoft/EdgeWebView/Application/"[0-9]*/ | sort -V | tail -1)
+          version=$(basename "$edge")
+          curl -sSf --retry 5 --retry-all-errors -o driver.zip "https://msedgedriver.microsoft.com/$version/edgedriver_win64.zip"
+          mkdir driver && (cd driver && 7z x -y ../driver.zip > /dev/null)
+          cygpath -w "$PWD/driver" >> "$GITHUB_PATH"
+      - name: Let it update itself to the new one
+        run: |
+          export QUASAR_E2E_APP="$LOCALAPPDATA/Quasar/quasar.exe" QUASAR_E2E_PACKAGE="$PWD/new/update.exe"
+          export QUASAR_E2E_NUMBER=$(node -p "require('./package.json').version")
+          npx vitest run --project e2e tests/e2e/package.test.ts

@@ -65,6 +65,14 @@ All frames share one process with the app's page. While blocks run, `guard.rs` c
   The page has one script, so that notes can quote a moment. Its policy allows only that script, by a random mark that changes with every video. The script passes nothing but a number in either direction: the position from YouTube to the window, and the moment to play from the window to YouTube. The window checks the number again.
 - **Microphone.** Pressing Record allows one request. The handler can't tell which frame asked, so blocks depend on a second rule: their frames aren't given the microphone, and WebKit refuses them before the handler is asked. The tests check this while a recording runs.
 
+## Updates
+
+- Only `updates.rs` asks for a new version, from Quasar's latest release on GitHub. It does so when the user presses the button, or once a day if they turned that on. It is off at first. The request says nothing about the user or their notes, but GitHub sees the address it comes from, as with any website.
+- The window can only say check, download, stop and install. It can't name a version, an address or a file. What changed in a version is shown as text.
+- An update must be signed with Quasar's key, and for the version it claims to be (`requireSignedVersion`). So someone who got into the releases on GitHub couldn't install anything of their own, nor an old version with known flaws.
+- The private key isn't in the repository or on GitHub. Files are signed on the maintainer's computer with `scripts/release.mjs`. If the key is lost, installed copies can't update themselves any more. If it leaks, a new version with a new key has to be downloaded by hand.
+- Nothing installs before the user presses Restart. A Linux package isn't replaced: its files belong to the system's package manager.
+
 ## Import and export
 
 - The user picks files and places in dialogs that run in Rust. The window learns the name of what was picked, never opens it, and can't name another path.

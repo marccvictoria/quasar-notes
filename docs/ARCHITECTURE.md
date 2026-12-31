@@ -32,6 +32,7 @@ Files and databases hold the truth. React shows a view of them and refreshes whe
 | `order` | The order the user dragged notes and folders into |
 | `preferences` | Settings and recent vaults |
 | `blocks` | Interactive blocks the user has run on this computer. Outside the vault |
+| `updates` | What is known about newer versions |
 | `workspace` | Combines the above and keeps them in step. Commands use this one |
 
 The vault never writes outside its own folder, even through links on disk.
@@ -43,6 +44,8 @@ The vault never writes outside its own folder, even through links on disk.
 `commands/transfer.rs` runs imports and exports. They can take minutes, so files are copied and zips written without holding the vault's lock, and the user can stop them. Closing the app ends them and waits until their unfinished files are gone.
 
 `youtube.rs` looks up titles and thumbnails. `player.rs` serves the page a video plays in. Files reach the window as raw bytes through a command, so no extra protocol or policy entry is needed.
+
+`updates.rs` finds, downloads and installs new versions with Tauri's updater, whose own commands the window may not call. How Quasar was installed (`Way`) decides what happens: the Windows installer and the AppImage are replaced, a package only gets a link to the download. Before that, the window saves everything as it does when closing. See [SECURITY.md](SECURITY.md).
 
 When another program changes the vault, the watcher updates the index and sends `vault-changed`. If the system can't watch the folder, the vault is checked when the window gets focus.
 
@@ -136,6 +139,8 @@ The reference pane resizes the page on every frame, so it was the one to improve
 `npm run packages` builds a `.deb` (11 MB) and an AppImage (138 MB, because it carries the web engine and its sound formats) inside Ubuntu 22.04 and puts them in `dist-packages/`. `npm run tauri build` makes them too, but those only start on systems as new as the one they were built on.
 
 The AppImage takes only the GStreamer plugins listed in `scripts/linux-packages.sh`. If a sound or video doesn't play there but does with the `.deb`, look at that list first. Checked with it on 2026-12-23: MP3, M4A, Ogg, Opus, WAV, FLAC and WebM, the formats YouTube uses, and recording.
+
+`scripts/release.mjs` signs the three files of a release and writes `latest.json`, where Quasar looks for updates. `src/features/settings/releases.json` lists what changed in each version. Settings shows it, and `latest.json` carries the newest entry to older versions. `tests/e2e/package.test.ts` updates an installed version to a real package.
 
 `scripts/notices.mjs` collects the licenses of everything inside. They go into the packages next to Quasar's own.
 

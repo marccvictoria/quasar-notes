@@ -12,7 +12,7 @@ The core is in `crates/quasar-core` since Phase 1.
 | Order of notes and folders | `.quasar/order.json` in the vault | Sorted by name |
 | Open tabs, pinned tabs, tab groups, closed folders | `session.json` in app data | The dashboard |
 | Interactive blocks that may run by themselves | `blocks.json` in app data | Each asks once more |
-| Theme, name, recent vaults | `settings.json` in app config | Defaults |
+| Theme, name, recent vaults, the last check for updates | `settings.json` in app config | Defaults |
 
 Two database files, so clearing the index can't touch review history.
 

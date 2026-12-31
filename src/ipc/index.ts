@@ -2,6 +2,7 @@ import { convertFileSrc, invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import './gate';
 import { localTime } from '../lib/time';
+import type { About } from './generated/About';
 import type { AddedFiles } from './generated/AddedFiles';
 import type { Answer } from './generated/Answer';
 import type { Attached } from './generated/Attached';
@@ -24,6 +25,7 @@ import type { ImportView } from './generated/ImportView';
 import type { Item } from './generated/Item';
 import type { ItemLink } from './generated/ItemLink';
 import type { Keep } from './generated/Keep';
+import type { LastCheck } from './generated/LastCheck';
 import type { LibraryItem } from './generated/LibraryItem';
 import type { MoveResult } from './generated/MoveResult';
 import type { NoteContent } from './generated/NoteContent';
@@ -33,6 +35,7 @@ import type { Place } from './generated/Place';
 import type { Preferences } from './generated/Preferences';
 import type { Progress } from './generated/Progress';
 import type { Reading } from './generated/Reading';
+import type { ReleaseNotes } from './generated/ReleaseNotes';
 import type { Reviews } from './generated/Reviews';
 import type { Session } from './generated/Session';
 import type { SkyOptions } from './generated/SkyOptions';
@@ -44,6 +47,7 @@ import type { Start } from './generated/Start';
 import type { TestAnswer } from './generated/TestAnswer';
 import type { TransferProgress } from './generated/TransferProgress';
 import type { TrashItem } from './generated/TrashItem';
+import type { UpdateProgress } from './generated/UpdateProgress';
 import type { VaultView } from './generated/VaultView';
 import type { VideoDetails } from './generated/VideoDetails';
 
@@ -63,6 +67,7 @@ export type { SoundFormat } from './generated/SoundFormat';
 export type { Task } from './generated/Task';
 export type { ThingKind } from './generated/ThingKind';
 export type {
+  About,
   AddedFiles,
   Answer,
   Attached,
@@ -85,6 +90,7 @@ export type {
   Item,
   ItemLink,
   Keep,
+  LastCheck,
   LibraryItem,
   MoveResult,
   NoteContent,
@@ -94,6 +100,7 @@ export type {
   Preferences,
   Progress,
   Reading,
+  ReleaseNotes,
   Reviews,
   Session,
   SkyOptions,
@@ -104,6 +111,7 @@ export type {
   TestAnswer,
   TransferProgress,
   TrashItem,
+  UpdateProgress,
   VaultView,
   VideoDetails,
 };
@@ -119,6 +127,17 @@ export const forgetVault = (path: string) => invoke<void>('forget_vault', { path
 export const openLink = (url: string) => invoke<void>('open_link', { url });
 export const closeWindow = () => invoke<void>('close_window');
 export const keepOpen = () => invoke<void>('keep_open');
+
+export const about = () => invoke<About>('about');
+/** Goes online, to Quasar's page on GitHub. */
+export const checkForUpdate = () => invoke<LastCheck>('check_for_update');
+/** Gets the newest version. Fails with `stopped` after `stopUpdate`. */
+export const downloadUpdate = () => invoke<void>('download_update');
+export const stopUpdate = () => invoke<void>('stop_update');
+/** Installs what was downloaded and starts Quasar again. Save everything first. */
+export const installUpdate = () => invoke<void>('install_update');
+export const onUpdateProgress = (callback: (progress: UpdateProgress) => void) =>
+  subscribe('update-progress', callback);
 
 export const vault = () => invoke<VaultView>('vault');
 export const saveSession = (session: Session) => invoke<void>('save_session', { session });

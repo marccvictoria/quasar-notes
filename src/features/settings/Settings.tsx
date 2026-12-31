@@ -9,10 +9,12 @@ import { Swatches } from '../../ui/Swatches';
 import type { Transfers } from '../transfer/useTransfers';
 import { stageName, type Vault } from '../vault/model';
 import { stageDetails, stageSwatches } from '../vault/stages';
+import { About } from './About';
 import { Choice, Switch } from './controls';
 import { Shortcuts } from './Shortcuts';
 import { accents, families, type Theme } from './theme';
 import type { SetPreferences } from './usePreferences';
+import type { Updates } from './useUpdates';
 
 const sections = [
   'Profile',
@@ -24,6 +26,7 @@ const sections = [
   'Shortcuts',
   'Celebrations',
   'Vault',
+  'About',
 ] as const;
 export type Section = (typeof sections)[number];
 
@@ -47,6 +50,8 @@ export function Settings({
   onPreview,
   onSwitchVault,
   transfers,
+  updates,
+  onInstall,
   onClose,
 }: PartProps & {
   theme: Theme;
@@ -59,6 +64,8 @@ export function Settings({
   onPreview: () => void;
   onSwitchVault: () => void;
   transfers: Transfers;
+  updates: Updates;
+  onInstall: () => void;
   onClose: () => void;
 }) {
   return (
@@ -74,6 +81,7 @@ export function Settings({
             onClick={() => onSection(name)}
           >
             <span>{name}</span>
+            {name === 'About' && updates.found && <i className="news-dot" role="img" aria-label="Update available" />}
           </button>
         ))}
       </nav>
@@ -195,6 +203,14 @@ export function Settings({
               Preview the quasar
             </button>
           </>
+        )}
+        {section === 'About' && (
+          <About
+            updates={updates}
+            daily={values.checkUpdates}
+            onDaily={checkUpdates => set({ checkUpdates })}
+            onInstall={onInstall}
+          />
         )}
         {section === 'Vault' && (
           <VaultSection vault={vault} home={home} onSwitchVault={onSwitchVault} transfers={transfers} />

@@ -205,12 +205,8 @@ fn is_web_address(url: &str) -> bool {
     })
 }
 
-/// Closes the window after the interface has saved what was open.
-#[tauri::command]
-pub async fn close_window<R: Runtime>(
-    app: AppHandle<R>,
-    window: tauri::WebviewWindow<R>,
-) -> CommandResult<()> {
+/// What has to be done before the program ends.
+pub async fn wrap_up<R: Runtime>(app: AppHandle<R>) -> CommandResult<()> {
     blocking(app, |state| {
         state.transfer.end();
         let inner = state.lock();
@@ -219,7 +215,16 @@ pub async fn close_window<R: Runtime>(
         }
         Ok(())
     })
-    .await?;
+    .await
+}
+
+/// Closes the window after the interface has saved what was open.
+#[tauri::command]
+pub async fn close_window<R: Runtime>(
+    app: AppHandle<R>,
+    window: tauri::WebviewWindow<R>,
+) -> CommandResult<()> {
+    wrap_up(app).await?;
     window
         .destroy()
         .map_err(|error| CommandError::new("internal", error))

@@ -21,6 +21,7 @@ pub mod preferences;
 pub mod review;
 pub mod store;
 mod time;
+pub mod updates;
 
 pub mod vault;
 pub mod watch;
