@@ -1,9 +1,9 @@
 # Pictures and PDFs
 
-![[Pasted image 20260808174236.png]]
+![[Pasted image 20300102030406.png]]
 
-Beside words ![[Pasted image 20260808085448.png|359]] and more ![[a.gif|Rings |  120x80 ]].
-![[CMSC 22 COURSE GUIDE 1st Semester 2026-2027.pdf]]
+Beside words ![[Pasted image 20300102030405.png|359]] and more ![[a.gif|Rings |  120x80 ]].
+![[BIO 101 COURSE GUIDE 2nd Semester 2030-2031.pdf]]
 ![[Guides/reader.pdf#page=3|The reader]]
 
 ![A chart|300](<Attachments/a chart.webp> "Growth")   

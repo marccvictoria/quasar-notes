@@ -213,10 +213,10 @@ fn pictures_and_pdfs_of_an_obsidian_vault_come_along() {
     setup.write("Obs/Attachments/shot.png", &other);
     setup.write("Obs/Attachments/same.png", PNG);
     setup.write("Obs/Attachments/deep.png", &other);
-    setup.write("Obs/Attachments/CMSC 22 COURSE GUIDE.pdf", PDF);
-    setup.write("Obs/CMSC 22/reader.pdf", b"%PDF-1.5 reader");
-    let week = "![[shot.png|359]] ![[Attachments/same.png]] ![[deep.png]]\n\n![[CMSC 22 COURSE GUIDE.pdf]] ![](../Attachments/same.png)";
-    setup.write("Obs/CMSC 22/Week.md", week.as_bytes());
+    setup.write("Obs/Attachments/BIO 101 COURSE GUIDE.pdf", PDF);
+    setup.write("Obs/BIO 101/reader.pdf", b"%PDF-1.5 reader");
+    let week = "![[shot.png|359]] ![[Attachments/same.png]] ![[deep.png]]\n\n![[BIO 101 COURSE GUIDE.pdf]] ![](../Attachments/same.png)";
+    setup.write("Obs/BIO 101/Week.md", week.as_bytes());
     let mut workspace = setup.open();
     let before = setup.files();
     let found = setup.look_at_folder("Obs");
@@ -229,15 +229,15 @@ fn pictures_and_pdfs_of_an_obsidian_vault_come_along() {
     bring_in(&mut workspace, &found, None, Clash::Both);
 
     assert_eq!(
-        setup.read("Obs/CMSC 22/Week.md"),
-        "![[shot 2.png|359]] ![[Attachments/same.png]] ![[deep.png]]\n\n![[CMSC 22 COURSE GUIDE.pdf]] ![](../../Attachments/same.png)"
+        setup.read("Obs/BIO 101/Week.md"),
+        "![[shot 2.png|359]] ![[Attachments/same.png]] ![[deep.png]]\n\n![[BIO 101 COURSE GUIDE.pdf]] ![](../../Attachments/same.png)"
     );
     // The new picture is closer to the top, so the old link has to say which one it means.
     assert_eq!(setup.read("Zoo/Old.md"), "![[Zoo/pics/deep.png]]");
     assert_eq!(setup.read("Mine.md"), "![[shot.png]] and ![[only.png]]");
     let mut find = |target: &str| {
         workspace
-            .find_picture(&note("Obs/CMSC 22/Week.md"), target, LinkStyle::Wiki)
+            .find_picture(&note("Obs/BIO 101/Week.md"), target, LinkStyle::Wiki)
             .unwrap()
             .map(|picture| picture.path)
     };
@@ -253,8 +253,8 @@ fn pictures_and_pdfs_of_an_obsidian_vault_come_along() {
         .into_iter()
         .map(|item| (item.details.title, item.details.topic))
         .collect();
-    let topic = Some("CMSC 22".to_owned());
-    assert_eq!(topics["CMSC 22 COURSE GUIDE"], topic);
+    let topic = Some("BIO 101".to_owned());
+    assert_eq!(topics["BIO 101 COURSE GUIDE"], topic);
     assert_eq!(topics["reader"], topic);
 
     workspace.undo_import().unwrap();

@@ -87,7 +87,7 @@ Two tabs on one note share a draft. While both are shown, in a split, every chan
 
 `![[…]]` is read the way Obsidian does it: a name on its own is looked up in the whole vault, and a path from its top. `index/files.rs` finds the file, and also the shortest way to name one.
 
-- **Pictures** that are pasted, dropped or picked with `/` go to the Attachments folder. If the same picture is there already, it is used again. A copied picture is called `Pasted image 20260808174236.png`.
+- **Pictures** that are pasted, dropped or picked with `/` go to the Attachments folder. If the same picture is there already, it is used again. A copied picture is called `Pasted image 20300102030406.png`.
 - **PDFs** go to the Library, with the note's folder as topic. A PDF anywhere in the vault comes to the Library once a note names it with `[[…]]` or `![[…]]`. Its file stays where it is.
 - Attachments is hidden in the sidebar until it is turned on in Settings, like Atomic. Neither can be renamed, moved or deleted.
 - Moving a file or folder updates the notes that name what is in it.

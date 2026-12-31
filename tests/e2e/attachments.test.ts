@@ -175,15 +175,15 @@ test('the menu picks files: a GIF shows, a PDF goes to the Library, and a disgui
 });
 
 test('PDFs that were in the vault already come to the Library with their folder as topic', async () => {
-  write('CMSC 22/CMSC 22 COURSE GUIDE 1st Semester 2026-2027.pdf', pdf([['Course guide', 'End']]));
-  write('CMSC 22/First week.md', 'Read ![[CMSC 22 COURSE GUIDE 1st Semester 2026-2027.pdf]] first.\n');
-  await sees('CMSC 22 COURSE GUIDE 1st Semester 2026-2027');
+  write('BIO 101/BIO 101 COURSE GUIDE 2nd Semester 2030-2031.pdf', pdf([['Course guide', 'End']]));
+  write('BIO 101/First week.md', 'Read ![[BIO 101 COURSE GUIDE 2nd Semester 2030-2031.pdf]] first.\n');
+  await sees('BIO 101 COURSE GUIDE 2nd Semester 2030-2031');
   await shoot('library-adopted');
   await openNote('First week');
   await click(`${NOTE} .embed button`);
   await sleep(1200);
   await shoot('course-guide');
-  expect(read('CMSC 22/First week.md')).toBe('Read ![[CMSC 22 COURSE GUIDE 1st Semester 2026-2027.pdf]] first.\n');
+  expect(read('BIO 101/First week.md')).toBe('Read ![[BIO 101 COURSE GUIDE 2nd Semester 2030-2031.pdf]] first.\n');
 });
 
 test('missing, broken and distant pictures say so, and code has the colors of its language', async () => {
@@ -253,7 +253,7 @@ test('the Attachments folder shows once it is turned on', async () => {
 
 test('an Obsidian vault comes in with its pictures and PDFs', async () => {
   const from = join(elsewhere, 'Obsidian');
-  const name = 'Pasted image 20260808085448.png';
+  const name = 'Pasted image 20300102030405.png';
   put(join(from, 'MATH 21/Limits.md'), `![[${name}|159]]\n\n![[Guide.pdf]]\n`);
   put(join(from, 'files', name), png(400, 200));
   put(join(from, 'files/Guide.pdf'), pdf([['Guide', 'End']]));

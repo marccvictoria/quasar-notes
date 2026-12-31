@@ -4,8 +4,8 @@ import { nameOfEmbed, readEmbed, withWidth } from './embed';
 import { tokensOf } from './highlighter';
 
 test.each([
-  ['![[Pasted image 20260808174236.png]]', 'Pasted image 20260808174236.png', null],
-  ['![[Pasted image 20260808085448.png|359]]', 'Pasted image 20260808085448.png', 359],
+  ['![[Pasted image 20300102030406.png]]', 'Pasted image 20300102030406.png', null],
+  ['![[Pasted image 20300102030405.png|359]]', 'Pasted image 20300102030405.png', 359],
   ['![[a.gif|Rings|120x80]]', 'Rings', 120],
   ['![A chart|300](<Attachments/a chart.webp> "Growth")', 'A chart', 300],
   ['![](Attachments/a%20b.jpg)', 'a b.jpg', null],
@@ -21,8 +21,8 @@ test('a PDF is called by its name and page', () => {
     const embed = readEmbed(source);
     return embed?.kind === 'pdf' ? nameOfEmbed(embed) : null;
   };
-  expect(name('![[CMSC 22 COURSE GUIDE 1st Semester 2026-2027.pdf]]')).toBe(
-    'CMSC 22 COURSE GUIDE 1st Semester 2026-2027',
+  expect(name('![[BIO 101 COURSE GUIDE 2nd Semester 2030-2031.pdf]]')).toBe(
+    'BIO 101 COURSE GUIDE 2nd Semester 2030-2031',
   );
   expect(name('![[Guides/reader.pdf#page=3]]')).toBe('reader, page 3');
   expect(name('![[reader.pdf|My reader]]')).toBe('My reader');

@@ -6,7 +6,7 @@ import { explain } from '../../lib/words';
 // Pictures and PDFs that are pasted, dropped or picked while writing.
 
 const two = (n: number) => String(n).padStart(2, '0');
-/** `Pasted image 20260808174236`, as Obsidian names them. */
+/** `Pasted image 20300102030406`, as Obsidian names them. */
 export const pastedName = (now = new Date()) =>
   `Pasted image ${now.getFullYear()}${[now.getMonth() + 1, now.getDate(), now.getHours(), now.getMinutes(), now.getSeconds()].map(two).join('')}`;
 

@@ -548,17 +548,17 @@ fn a_picture_for_a_note_goes_to_the_attachments() {
         let staged = stage_bytes(&setup.vault(""), name, bytes)?;
         workspace.attach(&from, staged)
     };
-    let first = attach("Pasted image 20260808174236.png", PNG).unwrap();
-    assert_eq!(first.target, "Pasted image 20260808174236.png");
+    let first = attach("Pasted image 20300102030406.png", PNG).unwrap();
+    assert_eq!(first.target, "Pasted image 20300102030406.png");
     assert!(!first.in_library);
     // The same picture again needs no second file, and another one gets a number.
     assert_eq!(
-        attach("Pasted image 20260808174236.png", PNG).unwrap(),
+        attach("Pasted image 20300102030406.png", PNG).unwrap(),
         first
     );
     let other = [PNG, b"!"].concat();
-    let second = attach("../../Pasted image 20260808174236.png", &other).unwrap();
-    assert_eq!(second.target, "Pasted image 20260808174236 2.png");
+    let second = attach("../../Pasted image 20300102030406.png", &other).unwrap();
+    assert_eq!(second.target, "Pasted image 20300102030406 2.png");
     for (name, bytes) in [
         ("page.png", b"<svg onload=alert(1)>".as_slice()),
         ("sound.png", b"OggS"),
@@ -570,8 +570,8 @@ fn a_picture_for_a_note_goes_to_the_attachments() {
     assert_eq!(
         workspace.pictures(),
         [
-            "Attachments/Pasted image 20260808174236 2.png",
-            "Attachments/Pasted image 20260808174236.png"
+            "Attachments/Pasted image 20300102030406 2.png",
+            "Attachments/Pasted image 20300102030406.png"
         ]
     );
     assert!(workspace.library().unwrap().is_empty());
@@ -580,8 +580,8 @@ fn a_picture_for_a_note_goes_to_the_attachments() {
         workspace.find_picture(&from, target, style).unwrap()
     };
     let shown = find(&mut workspace, &first.target, LinkStyle::Wiki).unwrap();
-    assert_eq!(shown.path, "Attachments/Pasted image 20260808174236.png");
-    let inline = "../Attachments/Pasted%20image%2020260808174236.png";
+    assert_eq!(shown.path, "Attachments/Pasted image 20300102030406.png");
+    let inline = "../Attachments/Pasted%20image%2020300102030406.png";
     let same = find(&mut workspace, inline, LinkStyle::Markdown).unwrap();
     assert_eq!(same, shown);
     fs::write(setup.vault(&shown.path), &other).unwrap();
@@ -642,23 +642,23 @@ fn a_pdf_that_a_note_names_is_in_the_library() {
         fs::create_dir_all(setup.vault(path).parent().unwrap()).unwrap();
         fs::write(setup.vault(path), bytes).unwrap();
     };
-    write("Attachments/CMSC 22 COURSE GUIDE.pdf", PDF);
+    write("Attachments/BIO 101 COURSE GUIDE.pdf", PDF);
     write("Attachments/unused.pdf", b"%PDF-1.4 unused");
     write("Attachments/fake.pdf", b"<html>");
     write(
-        "School/CMSC 22/First week.md",
-        b"Read ![[CMSC 22 COURSE GUIDE.pdf]] and ![[fake.pdf]]",
+        "School/BIO 101/First week.md",
+        b"Read ![[BIO 101 COURSE GUIDE.pdf]] and ![[fake.pdf]]",
     );
     let mut workspace = setup.open();
     let items = workspace.library().unwrap();
     assert_eq!(items.len(), 1);
-    assert_eq!(items[0].details.title, "CMSC 22 COURSE GUIDE");
-    assert_eq!(items[0].details.topic.as_deref(), Some("CMSC 22"));
+    assert_eq!(items[0].details.title, "BIO 101 COURSE GUIDE");
+    assert_eq!(items[0].details.topic.as_deref(), Some("BIO 101"));
     assert_eq!(workspace.library().unwrap(), items, "it is added once");
 
-    let from = note("School/CMSC 22/First week.md");
+    let from = note("School/BIO 101/First week.md");
     let place = workspace
-        .follow_library_link(&from, "CMSC 22 COURSE GUIDE.pdf#page=3", LinkStyle::Wiki)
+        .follow_library_link(&from, "BIO 101 COURSE GUIDE.pdf#page=3", LinkStyle::Wiki)
         .unwrap()
         .unwrap();
     assert_eq!(
@@ -682,7 +682,7 @@ fn a_pdf_that_a_note_names_is_in_the_library() {
         .find(|i| i.details.title == "Syllabus")
         .unwrap();
     assert_eq!(new.file.as_deref(), Some("Library/Syllabus.pdf"));
-    assert_eq!(new.details.topic.as_deref(), Some("CMSC 22"));
+    assert_eq!(new.details.topic.as_deref(), Some("BIO 101"));
 }
 
 #[test]

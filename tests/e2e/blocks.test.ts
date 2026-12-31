@@ -136,7 +136,9 @@ async function inside<T>(body: string, ...args: unknown[]): Promise<T> {
   } finally {
     await app.leaveFrame();
     // Stepping into the frame took the keys there, though the note still counts as focused.
-    await app.run(`const at = document.activeElement; if (at?.matches('.prose')) { at.blur(); at.focus(); }`);
+    // Older web views only give them back when something else has them in between.
+    await app.run(`const at = document.activeElement; if (!at?.matches('.prose')) return;
+      const other = document.body.appendChild(document.createElement('input')); other.focus(); at.focus(); other.remove();`);
   }
 }
 // Running again replaces the frame, sometimes just while this looks for it.
