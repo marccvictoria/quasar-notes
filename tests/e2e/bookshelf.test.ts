@@ -179,8 +179,10 @@ test('goes on reading where the user stopped, and a link does not lose the place
   await until('the PDF', () => app.run(`return document.querySelectorAll('.pdf-page').length === 30`));
   await sleep(600);
   await app.run(`document.querySelector('.pdf-page[data-page="17"]').scrollIntoView({ block: 'start' })`);
-  await sleep(600);
-  await click('[aria-label="Close reference"]');
+  // Closed at once, before the scrolling counts as finished.
+  await app.run(
+    `await new Promise(done => requestAnimationFrame(() => setTimeout(done))); document.querySelector('[aria-label="Close reference"]').click();`,
+  );
   await sleep(600);
   await click(book('Astronomy'));
   await sees('Page 17 of 30');

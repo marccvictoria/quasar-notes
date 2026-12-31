@@ -1,5 +1,5 @@
 import type { PDFDocumentProxy } from 'pdfjs-dist';
-import { type RefObject, useEffect } from 'react';
+import { type RefObject, useLayoutEffect } from 'react';
 import { type Reading, saveReading } from '../../ipc';
 
 const SAVE_AFTER_MS = 1000;
@@ -78,7 +78,8 @@ export function useReadingPlace(
   isLookup: boolean,
   places: ReadingPlaces,
 ) {
-  useEffect(() => {
+  // Not a plain effect: closing cleans those up when the pages are gone already.
+  useLayoutEffect(() => {
     const scroller = pages.current;
     if (!doc || !scroller) return;
     const count = doc.numPages;
@@ -88,8 +89,9 @@ export function useReadingPlace(
     const sheets = [...scroller.querySelectorAll<HTMLElement>('[data-page]')];
     // A finished book starts again from the front.
     if (start > 1 && start < count) sheets[start - 1]?.scrollIntoView({ block: 'start' });
-    let timer: ReturnType<typeof setTimeout>;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     const look = () => {
+      timer = undefined;
       const line = scroller.getBoundingClientRect().top + LINE_PX + 1;
       const atEnd = scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2;
       const at = sheets.findLastIndex(sheet => sheet.getBoundingClientRect().top <= line);
@@ -101,7 +103,10 @@ export function useReadingPlace(
     };
     scroller.addEventListener('scroll', onScroll);
     return () => {
+      // Closed right after scrolling: that page counts too.
+      const unseen = timer !== undefined;
       clearTimeout(timer);
+      if (unseen) look();
       scroller.removeEventListener('scroll', onScroll);
     };
   }, [pages, doc, id, isLookup, places]);
