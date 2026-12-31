@@ -59,11 +59,13 @@ async function call<T>(method: 'GET' | 'POST' | 'DELETE', path: string, body?: u
  */
 const STILL = `const still = async el => {
   const from = el.getBoundingClientRect();
-  await new Promise(done => setTimeout(done, 50));
+  // Time alone says little: a busy computer may not draw anything for a while.
+  for (let frame = 0; frame < 4; frame++) await new Promise(done => requestAnimationFrame(done));
+  await new Promise(done => setTimeout(done, 30));
   const to = el.getBoundingClientRect();
   const [x, y] = [to.x + to.width / 2, to.y + to.height / 2];
   // Pets walk slowly enough to be clicked.
-  const moved = Math.max(Math.abs(to.x - from.x), Math.abs(to.y - from.y), Math.abs(to.height - from.height));
+  const moved = Math.max(...['x', 'y', 'width', 'height'].map(side => Math.abs(to[side] - from[side])));
   return moved < 3 && x >= 0 && y >= 0 && x < innerWidth && y < innerHeight ? to : new DOMRect();
 };`;
 
