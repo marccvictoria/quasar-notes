@@ -8,6 +8,7 @@
 
 pub mod backup;
 pub mod blocks;
+pub mod bookshelf;
 pub mod dashboard;
 mod error;
 pub mod export;
@@ -27,6 +28,6 @@ mod workspace;
 
 pub use error::{Error, Result};
 pub use workspace::{
-    Added, Attached, Clash, Deleted, History, Imported, ItemLink, Moved, Opened, Picture, Place,
-    Recoverable, RenameReport, Session, Side, Split, Workspace,
+    Added, Attached, Clash, Deleted, GroupColor, History, Imported, ItemLink, Moved, Opened,
+    Picture, Place, Recoverable, RenameReport, Session, Side, Split, TabGroup, Workspace,
 };

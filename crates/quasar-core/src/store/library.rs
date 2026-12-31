@@ -103,8 +103,14 @@ impl Store {
 
     /// Forgets what was in the trash, after its files were deleted for good.
     pub(crate) fn empty_library_trash(&self) -> Result<()> {
-        self.db
-            .execute("DELETE FROM library_items WHERE deleted_at IS NOT NULL", [])?;
+        let tx = self.db.unchecked_transaction()?;
+        tx.execute(
+            "DELETE FROM reading WHERE item_id IN
+                 (SELECT id FROM library_items WHERE deleted_at IS NOT NULL)",
+            [],
+        )?;
+        tx.execute("DELETE FROM library_items WHERE deleted_at IS NOT NULL", [])?;
+        tx.commit()?;
         Ok(())
     }
 }

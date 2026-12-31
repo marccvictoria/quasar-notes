@@ -1,0 +1,548 @@
+/* The bookshelf in the Library. Everything on it is drawn on one grid of 2 by 2 pixels, so it
+   moves in steps instead of gliding. */
+.pixels {
+  display: block;
+  image-rendering: pixelated;
+}
+/* Above the dusk and the lamplight, or they would fall on the panels too. */
+.library:has(.bookcase) .lib-bar {
+  position: relative;
+  z-index: 6;
+}
+/* The panes are blended as a layer of their own. Without a color in it, lamplight above the case
+   would cover the page instead of brightening it. On `.content`, which scrolls, WebKitGTK leaves a
+   black strip when a pane beside it closes. */
+.panes:has(.bookcase) {
+  background: var(--bg);
+}
+.bookcase {
+  position: relative;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.bookcase-wood {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.stand {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+}
+.stand:is(:hover, :focus-within) {
+  z-index: 2;
+}
+[data-dragging] :is(.stand, .plate, .lamplight) {
+  transition: transform 150ms steps(5);
+}
+:is(.spine, .trinket) {
+  display: block;
+  padding: 0;
+  cursor: grab;
+  touch-action: none;
+}
+.stand > :is(.spine, .trinket):focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 0;
+  box-shadow: 0 0 0 4px #2a1b1e;
+}
+/* The pointer has it. The outline is for the keyboard. */
+[data-dragging] .stand > :is(.spine, .trinket):focus-visible,
+.pet[data-doing="held"]:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.spine {
+  transition: translate 120ms steps(3);
+}
+.spine:hover {
+  translate: 0 -6px;
+}
+.spine:active {
+  translate: 0 -8px;
+}
+[data-dragging] .spine {
+  translate: none;
+}
+.stand[data-out] .spine {
+  translate: 0 -16px;
+}
+.stand[data-picked] .spine {
+  translate: 0 -8px;
+}
+/* The drawing leaves 8 pixels above the book for its bookmark. */
+.stand[data-picked] .spine::after {
+  content: "";
+  position: absolute;
+  inset: 8px 0 0;
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+/* Over the empty space above the case, so the books stay where they are under the pointer. */
+.lib-bar > .select-bar {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  margin: 0;
+}
+.stand[data-faint] {
+  opacity: 0.2;
+}
+.stand[data-held][data-held] {
+  opacity: 0.3;
+  transition: none;
+}
+.spine-title {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  max-width: 340px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  translate: -50% 0;
+  padding: 4px 10px;
+  border-radius: 7px;
+  background: #211518;
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 550;
+  line-height: 1.35;
+  white-space: nowrap;
+  visibility: hidden;
+  pointer-events: none;
+}
+.spine-title[data-edge="left"] {
+  left: 0;
+  translate: none;
+}
+.spine-title[data-edge="right"] {
+  left: auto;
+  right: 0;
+  translate: none;
+}
+.stand:is(:hover, :has(:focus-visible)) .spine-title {
+  visibility: visible;
+}
+.bookcase :is(.stand[data-out], .stand[data-faint]) .spine-title,
+.bookcase[data-dragging] .spine-title {
+  visibility: hidden;
+}
+.plate {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.put-away {
+  position: absolute;
+  top: -12px;
+  right: -10px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--raised);
+  color: var(--ink);
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.3);
+  opacity: 0;
+  transition: opacity 120ms;
+}
+.put-away .icon {
+  width: 12px;
+  height: 12px;
+  stroke-width: 2.2;
+}
+.stand:is(:hover, :focus-within) .put-away {
+  opacity: 1;
+}
+[data-dragging] .put-away {
+  display: none;
+}
+.in-hand {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 7;
+  pointer-events: none;
+}
+.in-hand > div {
+  position: absolute;
+}
+body:has(.in-hand),
+body:has(.in-hand) :is(button, div) {
+  cursor: grabbing;
+}
+
+/* Pets */
+.roam {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+/* Its feet are at the corner it is moved by. */
+.pet {
+  position: absolute;
+  left: -34px;
+  top: -62px;
+  width: 68px;
+  height: 64px;
+  padding: 0;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+}
+.pet canvas {
+  width: 100%;
+  height: 100%;
+}
+.pet[data-doing="held"] {
+  z-index: 1;
+  cursor: grabbing;
+}
+/* Room for the shadow in the drawing, 3 drawn pixels. */
+.pet[data-doing="held"] canvas {
+  width: calc(100% + 6px);
+  height: calc(100% + 6px);
+}
+.pet-name {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 2px);
+  translate: -50% 0;
+  padding: 1px 8px;
+  border-radius: 6px;
+  background: var(--raised);
+  color: var(--ink);
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.27);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  visibility: hidden;
+  pointer-events: none;
+}
+.pet:is(:hover, :focus-visible) .pet-name {
+  visibility: visible;
+}
+/* 7 by 6 drawn pixels. */
+.pet-heart {
+  position: absolute;
+  left: 50%;
+  top: 4px;
+  width: 14px;
+  height: 12px;
+  margin-left: -7px;
+  background:
+    linear-gradient(#ffb3b8, #ffb3b8) 2px 2px / 2px 2px no-repeat,
+    #d9485f;
+  clip-path: polygon(
+    2px 0,
+    6px 0,
+    6px 2px,
+    8px 2px,
+    8px 0,
+    12px 0,
+    12px 2px,
+    14px 2px,
+    14px 6px,
+    12px 6px,
+    12px 8px,
+    10px 8px,
+    10px 10px,
+    8px 10px,
+    8px 12px,
+    6px 12px,
+    6px 10px,
+    4px 10px,
+    4px 8px,
+    2px 8px,
+    2px 6px,
+    0 6px,
+    0 2px,
+    2px 2px
+  );
+  animation: pet-heart 1.1s steps(9) both;
+  pointer-events: none;
+}
+@keyframes pet-heart {
+  from {
+    translate: 0 6px;
+  }
+  80% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    translate: var(--lean) -34px;
+  }
+}
+/* Two letters z. */
+.pet-dreams {
+  position: absolute;
+  right: 6px;
+  top: 22px;
+  display: none;
+  pointer-events: none;
+}
+.pet[data-doing="sleep"] .pet-dreams {
+  display: block;
+}
+.pet-dreams i {
+  position: absolute;
+  right: 0;
+  width: 8px;
+  height: 10px;
+  background: #fff8e6;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 4px,
+    6px 4px,
+    6px 6px,
+    4px 6px,
+    4px 8px,
+    100% 8px,
+    100% 100%,
+    0 100%,
+    0 6px,
+    2px 6px,
+    2px 4px,
+    4px 4px,
+    4px 2px,
+    0 2px
+  );
+  animation: pet-dreams 2.4s steps(1) infinite;
+}
+.pet-dreams i + i {
+  right: -10px;
+  top: -12px;
+  animation-delay: 0.6s;
+}
+@keyframes pet-dreams {
+  0%,
+  60% {
+    opacity: 1;
+  }
+  61%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Dark mode: the case dims a little, and lamps light their own shelf, with the books and pets on it. */
+.dusk {
+  position: absolute;
+  z-index: 4;
+  background: #bdb7d2;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+.lamplight {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 5;
+  pointer-events: none;
+  mix-blend-mode: color-dodge;
+}
+.lamplight[data-kind="wash"] {
+  mix-blend-mode: plus-lighter;
+}
+
+/* A book that was taken out */
+.book-card {
+  position: fixed;
+  z-index: 14;
+  display: grid;
+  grid-template-columns: 152px 1fr;
+  gap: 16px;
+  padding: 16px;
+  border-radius: 14px;
+  outline: none;
+}
+/* The cover's own colors would shine through glass. */
+[data-theme] .book-card.floating {
+  background: var(--raised);
+  backdrop-filter: none;
+}
+.book-card > img {
+  display: block;
+  width: 152px;
+  max-height: 240px;
+  object-fit: contain;
+  object-position: left top;
+  border-radius: 3px;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.12),
+    0 4px 14px rgba(0, 0, 0, 0.24);
+}
+.book-plain {
+  height: 212px;
+  padding: 16px 12px;
+  border-radius: 3px;
+  background: #34506b;
+  color: #f0dfba;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.book-plain b {
+  display: block;
+  line-height: 1.25;
+}
+.book-plain i {
+  display: block;
+  margin-top: 8px;
+  font-size: 0.8125rem;
+}
+.book-card > div:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.book-card h2 {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow-wrap: anywhere;
+  font-size: 1.0625rem;
+  line-height: 1.22;
+  letter-spacing: -0.01em;
+}
+.book-card p {
+  font-size: 0.875rem;
+}
+.book-card .faint {
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+}
+.how-far {
+  height: 4px;
+  margin: 6px 0 2px;
+  border-radius: 2px;
+  background: var(--fill-2);
+  overflow: hidden;
+}
+.how-far i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+.book-card .buttons {
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 10px;
+}
+
+/* Pets and Decorate */
+.lib-tools .select[aria-expanded="true"] {
+  background: var(--fill-2);
+  color: var(--accent-ink);
+}
+.shelf-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  width: 316px;
+  max-height: calc(100vh - 210px);
+  padding: 12px 16px 14px;
+  border-radius: 14px;
+  overflow: auto;
+  transform-origin: 70% 0;
+}
+/* Text lies on the shelves otherwise, which are too busy for glass. */
+[data-theme] .shelf-panel.floating {
+  background: var(--raised);
+  backdrop-filter: none;
+}
+.shelf-panel[data-busy] > * {
+  opacity: 0.25;
+}
+.shelf-panel[data-busy] {
+  pointer-events: none;
+}
+.shelf-panel header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.shelf-panel h2 {
+  font-size: 0.9375rem;
+}
+.shelf-panel h3 {
+  margin: 12px 0 6px;
+  font-size: 0.8125rem;
+}
+.shelf-panel p {
+  color: var(--ink-2);
+}
+.trinkets {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-top: 10px;
+}
+.trinkets button {
+  display: grid;
+  place-items: end center;
+  height: 84px;
+  padding: 6px 2px 8px;
+  border-radius: 10px;
+  background: var(--fill);
+  cursor: grab;
+  touch-action: none;
+}
+:is(.trinkets, .coats) button:hover {
+  background: var(--fill-2);
+}
+.pet-list {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.pet-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pet-list input {
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  font-size: 0.875rem;
+}
+.pet-list input:is(:hover, :focus) {
+  background: var(--fill);
+}
+.portrait {
+  margin: -6px -8px 0;
+}
+.coats {
+  display: flex;
+  gap: 6px;
+  margin: 8px 0 10px;
+}
+.coats button {
+  flex: 1;
+  display: grid;
+  justify-items: center;
+  padding: 6px 2px;
+  border-radius: 10px;
+  background: var(--fill);
+  font-size: 0.75rem;
+}
+.shelf-panel .switch {
+  font-size: 0.875rem;
+}

@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { type App, NOTES, openApp, type Point, sleep } from './driver';
+import { pdf } from './pdf';
 
 // Every screen is checked by axe: names, roles, contrast and focus order. What axe can't
 // see, such as getting around with only the keyboard, is tried below.
@@ -55,6 +56,13 @@ const openNote = async (name: string) => {
     app.run(`return document.querySelector('.pane[data-active=true] .title-edit')?.value === args[0]`, name),
   );
 };
+
+/** Without the driver's right click, after which WebKit reports no more presses. */
+const context = (selector: string) =>
+  app.run(
+    `document.querySelector(args[0]).dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }))`,
+    selector,
+  );
 
 const problems: string[] = [];
 async function audit(name: string) {
@@ -141,6 +149,8 @@ test('first launch', async () => {
     'Calculus/Exam.md',
     '---\ntype: practice-test\n---\n\n```quasar-question\nq: Which?\noptions: [a, b]\nanswer: 0\n```\n',
   );
+  mkdirSync(join(vault, 'Library'), { recursive: true });
+  writeFileSync(join(vault, 'Library/Optics.pdf'), pdf([['Optics', 'The end']], '0.2 0.4 0.6'));
   await sees('1 card due');
 });
 
@@ -184,6 +194,19 @@ for (const look of ['Light', 'Dark'])
     await audit(at('test'));
     await click('.sidebar .row', 'Library');
     await audit(at('library'));
+    await click('[aria-label="Bookshelf"]');
+    await audit(at('bookshelf'));
+    await click('.lib-tools .select', 'Pets');
+    await audit(at('bookshelf-pets'));
+    await click('.lib-tools .select', 'Decorate');
+    await audit(at('bookshelf-decorate'));
+    await app.keys('Escape');
+    if (look === 'Light') {
+      await click('.spine');
+      await audit(at('bookshelf-card'));
+      await app.keys('Escape');
+    }
+    await click('[aria-label="Cards"]');
     await app.run('document.activeElement?.blur()');
     await app.keys('r');
     await sleep(400);
@@ -207,6 +230,29 @@ for (const look of ['Light', 'Dark'])
     await audit(at('trash'));
     await app.keys('Escape');
     await sleep(500);
+
+    // They stay for the dark round, so every screen there has them too.
+    if (look === 'Light') {
+      const menu = async (tab: string, action: string) => {
+        await context(tab);
+        await click('.context button', action);
+        await sleep(400);
+      };
+      await openNote('Limits');
+      await app.keys('Ctrl', 't');
+      await sleep(400);
+      await menu('.tab:not([data-active])', 'Pin tab');
+      await menu('.tab[data-active]', 'New group with this tab');
+      await app.keys('Escape');
+      await app.keys('Ctrl', 't');
+      await sleep(400);
+    }
+    await audit(at('tabs'));
+    await context('.group-label');
+    await until('the group editor', () => app.run(`return !!document.querySelector('.group-editor')`));
+    await audit(at('tab-group'));
+    await app.keys('Escape');
+    await sleep(300);
   });
 
 test('search says which result the arrow keys are on', async () => {

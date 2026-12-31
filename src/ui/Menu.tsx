@@ -6,7 +6,14 @@ import { Icon } from './Icon';
 import { spring } from './motion';
 
 export type MenuEntry =
-  | { name: string; act: () => void; keys?: string; checked?: boolean; bad?: boolean }
+  | {
+      name: string /** Where names can repeat. */;
+      id?: string;
+      act: () => void;
+      keys?: string;
+      checked?: boolean;
+      bad?: boolean;
+    }
   | { head: string }
   | { line: string };
 
@@ -84,10 +91,10 @@ export function Menu({
       {items.map(item => {
         if ('line' in item) return <hr key={item.line} />;
         if ('head' in item) return <p key={item.head}>{item.head}</p>;
-        const { name, act, keys, checked, bad } = item;
+        const { name, id, act, keys, checked, bad } = item;
         return (
           <button
-            key={name}
+            key={id ?? name}
             type="button"
             {...(checked === undefined ? { role: 'menuitem' } : { role: 'menuitemcheckbox', 'aria-checked': checked })}
             data-bad={bad}

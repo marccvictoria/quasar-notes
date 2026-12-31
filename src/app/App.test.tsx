@@ -59,7 +59,7 @@ const vault: ipc.VaultView = {
   pictures: [],
   order: {},
   trash: 0,
-  session: { tabs: [], active: 0, closed: [], split: null },
+  session: { tabs: [], active: 0, closed: [], split: null, pinned: [], groups: [] },
   backup: null,
 };
 const failure = (code: string) => ({ code, message: 'for the log' });
@@ -376,6 +376,58 @@ describe('with a vault open', () => {
     fireEvent.click(button('Undo'));
     expect(await screen.findByRole('tab', { name: 'Ideas' })).toHaveAttribute('aria-selected', 'true');
     expect(ipc.restore).toHaveBeenCalledWith('1');
+  });
+
+  test('pinned tabs stay when others are closed, and Undo brings those back', async () => {
+    const sidebar = await open();
+    const menuOf = async (name: string | RegExp, item: string) => {
+      fireEvent.contextMenu(screen.getByRole('tab', { name }));
+      fireEvent.click(screen.getByRole('menuitem', { name: item }));
+      await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument());
+    };
+    await menuOf('Dashboard', 'Pin tab');
+    const pinned = screen.getByRole('tab', { name: 'Dashboard, pinned' });
+    fireEvent.keyDown(document.body, { key: 'w', ctrlKey: true });
+    expect(await screen.findByText(/Pinned tabs stay open/)).toBeInTheDocument();
+    // The note gets a tab of its own.
+    fireEvent.click(sidebar.getByRole('button', { name: 'Ideas' }));
+    expect(await screen.findByRole('tab', { name: 'Ideas' })).toHaveAttribute('aria-selected', 'true');
+    expect(pinned).toBeInTheDocument();
+    await menuOf('Dashboard, pinned', 'Close other tabs');
+    expect(screen.queryByRole('tab', { name: 'Ideas' })).not.toBeInTheDocument();
+    fireEvent.click(button('Undo'));
+    expect(await screen.findByRole('tab', { name: 'Ideas' })).toBeInTheDocument();
+  });
+
+  test('tabs are grouped, named, folded and closed together', async () => {
+    const sidebar = await open();
+    fireEvent.click(button('New tab'));
+    fireEvent.click(sidebar.getByRole('button', { name: 'Ideas' }));
+    const ideas = await screen.findByRole('tab', { name: 'Ideas' });
+    fireEvent.pointerDown(screen.getByRole('tab', { name: 'Dashboard' }), { ctrlKey: true });
+    fireEvent.contextMenu(ideas);
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Group 2 tabs' }));
+    const editor = within(await screen.findByRole('dialog', { name: 'Tab group' }));
+    fireEvent.change(editor.getByRole('textbox', { name: 'Group name' }), { target: { value: 'Study' } });
+    fireEvent.click(editor.getByRole('button', { name: 'Red' }));
+    expect(editor.getByRole('button', { name: 'Red' })).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.keyDown(editor.getByRole('textbox', { name: 'Group name' }), { key: 'Enter' });
+    const label = screen.getByRole('button', { name: 'Study, 2 tabs' });
+    fireEvent.click(label);
+    // The tab in front stays in sight.
+    expect(label).toHaveTextContent('Study+1');
+    expect(screen.getAllByRole('tab')).toHaveLength(1);
+    await waitFor(() =>
+      expect(vi.mocked(ipc.saveSession).mock.lastCall?.[0].groups).toEqual([
+        { name: 'Study', color: 'red', folded: true, tabs: [0, 1] },
+      ]),
+    );
+    fireEvent.contextMenu(label);
+    fireEvent.click(await screen.findByRole('button', { name: 'Close 2 tabs' }));
+    expect(await screen.findByText(/Closed “Study”, 2 tabs/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Study/ })).not.toBeInTheDocument();
+    fireEvent.click(button('Undo'));
+    expect(await screen.findByRole('button', { name: 'Study, 2 tabs' })).toBeInTheDocument();
   });
 
   test('a shortcut deletes the open note', async () => {

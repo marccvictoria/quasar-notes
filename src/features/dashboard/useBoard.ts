@@ -142,6 +142,20 @@ export function useBoard(say: (text: string) => void) {
           const at = Math.max(0, Math.min(blocks.length - 1, to));
           return block && from !== at ? blocks.filter(b => b !== block).toSpliced(at, 0, block) : blocks;
         }),
+      /** Puts a task at a place in a list, its own or another one. */
+      moveTask: (id: string, list: string, at: number) =>
+        edit(blocks => {
+          const home = blocks.find((b): b is BlockOf<'todo'> => b.type === 'todo' && b.tasks.some(t => t.id === id));
+          const task = home?.tasks.find(t => t.id === id);
+          const there = blocks.some(b => b.type === 'todo' && b.id === list);
+          if (!home || !task || !there || (home.id === list && home.tasks.indexOf(task) === at)) return blocks;
+          return blocks.map(b => {
+            if (b !== home && b.id !== list) return b;
+            if (b.type !== 'todo') return b;
+            const others = b.tasks.filter(t => t !== task);
+            return { ...b, tasks: b.id === list ? others.toSpliced(at, 0, task) : others };
+          });
+        }),
       remove: (id: string) =>
         setState(s => {
           const gone = s.blocks?.find(b => b.id === id);

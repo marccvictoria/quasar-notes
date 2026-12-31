@@ -70,7 +70,7 @@ beforeEach(() => {
     pictures: [],
     order: {},
     trash: 0,
-    session: { tabs: [], active: 0, closed: [], split: null },
+    session: { tabs: [], active: 0, closed: [], split: null, pinned: [], groups: [] },
     backup: null,
   });
   vi.mocked(ipc.dashboard).mockResolvedValue(null);
@@ -138,6 +138,27 @@ test('a list is added, filled in and saved', async () => {
   fireEvent.keyDown(tasks[1] as HTMLElement, { key: 'Backspace' });
   fireEvent.click(button('Clear 1 done'));
   await waitFor(() => expect(saved()?.at(-1)).toMatchObject({ tasks: [] }));
+});
+
+test('tasks move with Alt and an arrow, and the cursor goes along', async () => {
+  const task = (id: string) => ({ id, text: id, done: false });
+  const list = (id: string, ...ids: string[]) =>
+    ({ id, size: 'small', type: 'todo', title: id, tasks: ids.map(task) }) as ipc.Block;
+  vi.mocked(ipc.dashboard).mockResolvedValue([list('l1', 'one', 'two', 'three'), list('l2', 'four')]);
+  await open();
+  const fields = () => screen.getAllByRole<HTMLTextAreaElement>('textbox', { name: 'Task' });
+  await waitFor(() => expect(fields()).toHaveLength(4));
+  const two = fields()[1] as HTMLTextAreaElement;
+  two.focus();
+  two.setSelectionRange(1, 1);
+  fireEvent.keyDown(two, { key: 'ArrowUp', altKey: true });
+  expect(fields().map(field => field.value)).toEqual(['two', 'one', 'three', 'four']);
+  expect(fields()[0]).toHaveFocus();
+  expect(fields()[0]?.selectionStart).toBe(1);
+  expect(screen.getByText('Moved to 1 of 3')).toBeInTheDocument();
+  // There is nothing above it.
+  fireEvent.keyDown(fields()[0] as HTMLElement, { key: 'ArrowUp', altKey: true });
+  expect(fields().map(field => field.value)).toEqual(['two', 'one', 'three', 'four']);
 });
 
 test('blocks that can appear once are only offered while they are missing, and removing can be undone', async () => {

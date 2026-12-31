@@ -76,6 +76,40 @@ pub struct Session {
     pub closed: Vec<String>,
     /// How the window is split, if it is.
     pub split: Option<Split>,
+    /// Which tabs are pinned.
+    pub pinned: Vec<usize>,
+    /// Tabs that belong together.
+    pub groups: Vec<TabGroup>,
+}
+
+/// Tabs that belong together, under a name.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "types", derive(ts_rs::TS))]
+pub struct TabGroup {
+    /// Empty until the user gives it one.
+    pub name: String,
+    /// What color it has in the strip.
+    pub color: GroupColor,
+    /// Only its name shows.
+    pub folded: bool,
+    /// Which tabs are in it.
+    pub tabs: Vec<usize>,
+}
+
+/// The colors a group of tabs can have. The interface has a tone of each for light and dark.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+#[cfg_attr(feature = "types", derive(ts_rs::TS))]
+#[allow(missing_docs)]
+pub enum GroupColor {
+    Blue,
+    Green,
+    Orange,
+    Purple,
+    Red,
+    Teal,
+    Yellow,
+    Gray,
 }
 
 /// Two panes side by side, each with tabs of its own.

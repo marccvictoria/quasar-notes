@@ -11,7 +11,9 @@ use quasar_core::markdown::LinkStyle;
 use quasar_core::review::{Clock, TestAnswer};
 use quasar_core::store::{Rating, Schedule};
 use quasar_core::vault::{NotePath, Restored};
-use quasar_core::{Deleted, Error, History, Opened, Session, Side, Split, Workspace};
+use quasar_core::{
+    Deleted, Error, GroupColor, History, Opened, Session, Side, Split, TabGroup, Workspace,
+};
 
 struct Computer {
     _folder: tempfile::TempDir,
@@ -649,6 +651,13 @@ fn stages_moves_and_sessions() {
             beside: 0,
             share: 60,
         }),
+        pinned: vec![0],
+        groups: vec![TabGroup {
+            name: "Calculus".into(),
+            color: GroupColor::Teal,
+            folded: true,
+            tabs: vec![1],
+        }],
     };
     workspace.save_session(&session).unwrap();
     drop(workspace);

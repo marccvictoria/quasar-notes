@@ -1,6 +1,8 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { useState } from 'react';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import * as ipc from '../../ipc';
+import { useBookshelf } from '../bookshelf/useBookshelf';
 import type { VaultStore } from '../vault/useVault';
 import { findQuote } from './find';
 import { ItemDialog } from './ItemDialog';
@@ -8,6 +10,7 @@ import { LibraryView } from './LibraryView';
 import { highlightsOf, momentsOf } from './marks';
 import { blank, clock, fromText, momentIn, opensIn, readLink, toPeaks, youtubeId } from './model';
 import { linkText, readSelection } from './passage';
+import { TopicPicker } from './TopicPicker';
 import { useLibrary } from './useLibrary';
 
 vi.mock('../../ipc', async original => {
@@ -148,10 +151,10 @@ describe('a passage', () => {
 
 // ---- The screen ----------------------------------------------------------
 
-const say = vi.fn();
+const say = vi.fn<(text: string, undo?: () => Promise<void>) => void>();
 const removeResources = vi.fn(async () => {});
 const store = {
-  vault: { revision: 0, foldersIn: () => ['Calculus', 'Inbox'] },
+  vault: { revision: 0, foldersIn: () => ['Calculus', 'Inbox', 'Attachments'] },
   say,
   removeResources,
 } as unknown as VaultStore;
@@ -162,14 +165,21 @@ let tab = 0;
 
 function Screen({ change = {} }: { change?: Partial<ipc.Preferences> }) {
   const library = useLibrary(store, true);
+  const bookshelf = useBookshelf(say);
   const first = library.items?.[0];
+  const [chosen, setChosen] = useState({ ...preferences, ...change });
   return (
     <>
       <LibraryView
         library={library}
+        bookshelf={bookshelf}
+        revision={0}
+        say={say}
+        active
+        dark={false}
         tab={tab}
-        preferences={{ ...preferences, ...change }}
-        set={() => {}}
+        preferences={chosen}
+        set={part => setChosen(old => ({ ...old, ...part }))}
         onOpen={() => {}}
         onShow={onShow}
       />
@@ -189,11 +199,14 @@ beforeEach(() => {
     item('Spivak', { topic: 'Calculus', pinned: true }),
   ]);
   vi.mocked(ipc.libraryLinks).mockResolvedValue([]);
+  vi.mocked(ipc.reading).mockResolvedValue([]);
+  vi.mocked(ipc.bookshelf).mockResolvedValue(null);
   vi.mocked(ipc.libraryCover).mockResolvedValue(new ArrayBuffer(0));
   vi.mocked(ipc.libraryFile).mockRejectedValue({ code: 'not_found' });
   vi.mocked(ipc.updateLibraryItem).mockResolvedValue();
   vi.mocked(ipc.videoDetails).mockRejectedValue({ code: 'no_connection' });
 });
+const options = () => within(screen.getByRole('listbox', { name: 'Topics' }));
 const titles = () => [...document.querySelectorAll('.shelf .res-title')].map(el => el.textContent);
 
 describe('the Library', () => {
@@ -286,6 +299,135 @@ describe('the Library', () => {
     expect(screen.getByText('3 selected')).toBeInTheDocument();
     fireEvent.keyDown(first, { key: 'Escape' });
     expect(screen.queryByRole('toolbar', { name: 'Selection' })).not.toBeInTheDocument();
+  });
+
+  test('keeps the selection in every view', async () => {
+    render(<Screen />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Select' }));
+    fireEvent.keyDown(await screen.findByRole('button', { name: 'Select Spivak' }), { key: 'a', ctrlKey: true });
+    fireEvent.click(screen.getByRole('button', { name: 'List' }));
+    expect(document.querySelectorAll('.list-row')).toHaveLength(3);
+    expect(screen.getByText('3 selected')).toBeInTheDocument();
+    // Only the PDF is there.
+    fireEvent.click(screen.getByRole('button', { name: 'Bookshelf' }));
+    expect(screen.getByText('1 selected')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Cards' }));
+    expect(screen.getByText('3 selected')).toBeInTheDocument();
+  });
+
+  test('gives several items a topic at once, and can undo it', async () => {
+    render(<Screen />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Select' }));
+    fireEvent.keyDown(await screen.findByRole('button', { name: 'Select Spivak' }), { key: 'a', ctrlKey: true });
+    fireEvent.click(
+      within(screen.getByRole('toolbar', { name: 'Selection' })).getByRole('button', { name: 'Set topic…' }),
+    );
+    const field = screen.getByRole('combobox', { name: 'Topic for 3 items' });
+    fireEvent.change(field, { target: { value: ' calculus ' } });
+    expect(
+      options()
+        .getAllByRole('option')
+        .map(el => el.textContent),
+    ).toEqual(['Calculus2 items']);
+    fireEvent.keyDown(field, { key: 'Enter' });
+    const topics = () => [...document.querySelectorAll('.shelf .meta')].map(el => el.textContent?.split(', ')[1]);
+    expect(topics()).toEqual(['Calculus', 'Calculus', 'Calculus']);
+    // The others were in it already.
+    expect(say).toHaveBeenCalledWith('“Lost” is now in Calculus', expect.any(Function));
+    await act(async () => say.mock.calls[0]?.[1]?.());
+    expect(topics()).toEqual(['Calculus', 'Calculus', undefined]);
+  });
+
+  test('finds one of a thousand topics by typing', () => {
+    const topics = Array.from({ length: 1000 }, (_, i) => `Topic ${i}`);
+    const onPick = vi.fn();
+    render(
+      <TopicPicker prompt="Topic" items={[]} topics={topics} current={undefined} onPick={onPick} onClose={() => {}} />,
+    );
+    const field = screen.getByRole('combobox');
+    fireEvent.change(field, { target: { value: 'topic 99' } });
+    expect(options().getAllByRole('option')).toHaveLength(11);
+    fireEvent.keyDown(field, { key: 'ArrowDown' });
+    fireEvent.keyDown(field, { key: 'Enter' });
+    expect(onPick).toHaveBeenCalledWith('Topic 990');
+  });
+
+  test('shows the largest topics, and finds the others behind a button', async () => {
+    const many = Array.from({ length: 12 }, (_, t) =>
+      Array.from({ length: t + 1 }, (_, i) => item(`${t}-${i}`, { topic: `T${t}`, added: 1 })),
+    );
+    vi.mocked(ipc.library).mockResolvedValue([...many.flat(), item('Loose', { added: 1 })]);
+    render(<Screen />);
+    const row = within(await screen.findByRole('group', { name: 'Topic' }));
+    const names = () => row.getAllByRole('button').map(el => el.textContent);
+    const largest = ['T4', 'T5', 'T6', 'T7', 'T8', 'T9', 'T10', 'T11'];
+    await row.findByRole('button', { name: 'More…' });
+    expect(names()).toHaveLength(11);
+    for (const name of largest) expect(names().some(text => text?.startsWith(name))).toBe(true);
+    expect(row.queryByRole('button', { name: /^T0/ })).not.toBeInTheDocument();
+    fireEvent.click(row.getByRole('button', { name: 'More…' }));
+    const field = screen.getByRole('combobox', { name: 'Show a topic' });
+    fireEvent.change(field, { target: { value: 'new one' } });
+    expect(screen.getByText(/No topic matches/)).toBeInTheDocument();
+    fireEvent.change(field, { target: { value: 't0' } });
+    fireEvent.keyDown(field, { key: 'Enter' });
+    expect(row.getByRole('button', { name: /^T0/ })).toHaveAttribute('aria-pressed', 'true');
+    expect(titles()).toEqual(['0-0']);
+  });
+
+  test('a right click offers topics and the trash, for one or for all that are selected', async () => {
+    render(<Screen />);
+    await screen.findByRole('heading', { name: 'Pinned' });
+    const card = (name: string) => screen.getAllByText(name, { selector: '.res-title' })[0] as HTMLElement;
+    fireEvent.contextMenu(card('Reader'));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Set topic…' }));
+    expect(options().getByRole('option', { name: /^Calculus/ })).toHaveTextContent('2 items, chosen now');
+    expect(options().queryByText('Attachments')).not.toBeInTheDocument();
+    fireEvent.change(screen.getByRole('combobox', { name: 'Topic for “Reader”' }), { target: { value: 'Alge' } });
+    fireEvent.click(options().getByRole('option', { name: 'New topic “Alge”' }));
+    expect(say).toHaveBeenCalledWith('“Reader” is now in Alge', expect.any(Function));
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: /^Topic for/ })).not.toBeInTheDocument());
+    fireEvent.contextMenu(card('Reader'));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Set topic…' }));
+    fireEvent.click(options().getByRole('option', { name: /^Unsorted/ }));
+    expect(say).toHaveBeenCalledWith('“Reader” is now unsorted', expect.any(Function));
+
+    fireEvent.click(card('Reader'), { ctrlKey: true });
+    fireEvent.click(card('Lost'), { ctrlKey: true });
+    fireEvent.contextMenu(card('Lost'));
+    const menu = within(screen.getByRole('menu', { name: '2 items' }));
+    expect(menu.queryByRole('menuitem', { name: 'Details' })).not.toBeInTheDocument();
+    await act(async () => {
+      fireEvent.click(menu.getByRole('menuitem', { name: 'Move to Trash' }));
+    });
+    expect(removeResources).toHaveBeenCalledWith([
+      expect.objectContaining({ id: 'Reader' }),
+      expect.objectContaining({ id: 'Lost' }),
+    ]);
+  });
+
+  test('is sorted like the bookshelf, whichever view it was sorted in', async () => {
+    const width = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(1100);
+    render(<Screen />);
+    const arrange = () => screen.getByRole('combobox', { name: 'Arrange' });
+    await screen.findByRole('heading', { name: 'Pinned' });
+    fireEvent.click(screen.getByRole('button', { name: 'Bookshelf' }));
+    // The shelves wait for their pictures, the first time only.
+    await waitFor(() => expect(arrange()).toBeEnabled());
+    fireEvent.change(arrange(), { target: { value: 'progress' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Cards' }));
+    expect(arrange()).toHaveValue('progress');
+    expect(titles()).toEqual(['Reader', 'Spivak', 'Lost']);
+    expect(screen.getByRole('heading', { name: 'Not started' })).toBeInTheDocument();
+    fireEvent.change(arrange(), { target: { value: 'author' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Bookshelf' }));
+    expect(arrange()).toHaveValue('author');
+    // Shelves can't do this, so they keep theirs.
+    fireEvent.click(screen.getByRole('button', { name: 'List' }));
+    fireEvent.change(arrange(), { target: { value: 'kind' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Bookshelf' }));
+    expect(arrange()).toHaveValue('author');
+    width.mockRestore();
   });
 
   test('shows which notes link to an item and opens them', async () => {

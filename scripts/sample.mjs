@@ -26,7 +26,7 @@ process.removeAllListeners('warning');
 const { DatabaseSync } = await import('node:sqlite');
 
 /** The database layout this script knows. */
-const SCHEMA = 4;
+const SCHEMA = 5;
 const notes = join(import.meta.dirname, 'sample');
 
 class Problem extends Error {}
@@ -401,6 +401,7 @@ function clear(db) {
     DELETE FROM review_log WHERE card_id GLOB 'sample-*';
     DELETE FROM cards WHERE id GLOB 'sample-*';
     DELETE FROM library_items WHERE id GLOB 'sample-*';
+    DELETE FROM reading WHERE item_id GLOB 'sample-*';
   `);
 }
 

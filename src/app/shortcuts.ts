@@ -116,8 +116,10 @@ const taken: Record<string, string> = {
   'Ctrl+Shift+8': 'makes a list',
   'Ctrl+Alt+C': 'makes a code block',
   'Ctrl+Alt+0': 'makes plain text',
-  'Alt+Up': 'moves things up in the sidebar',
-  'Alt+Down': 'moves things down in the sidebar',
+  'Alt+Up': 'moves things up in the sidebar and in to-do lists',
+  'Alt+Down': 'moves things down in the sidebar and in to-do lists',
+  'Ctrl+Shift+Left': 'moves tabs to the left',
+  'Ctrl+Shift+Right': 'moves tabs to the right',
   F2: 'renames things in the sidebar',
   M: 'moves things in the sidebar',
 };

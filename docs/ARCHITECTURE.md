@@ -20,8 +20,9 @@ Files and databases hold the truth. React shows a view of them and refreshes whe
 | `vault` | Note files: safe paths, saving, moving, trash |
 | `markdown` | Reads titles, links, tags and cards. Changes text only to update a link, add a card ID, or set a title or stage |
 | `index` | Search, backlinks, tags, cards. A cache |
-| `store` | Review history, test results, the dashboard. Real data |
+| `store` | Review history, test results, the dashboard, the bookshelf, where PDFs were left. Real data |
 | `dashboard` | The kinds of dashboard blocks |
+| `bookshelf` | What stands on the bookshelf, and how far PDFs were read |
 | `review` | When cards come back, streaks. No files or database. See [REVIEW.md](REVIEW.md) |
 | `library` | Library items: their kinds, recognizing files and copying them in |
 | `backup` | Snapshots of `store` |
@@ -59,8 +60,9 @@ Closing the window sends `closing` and waits, so the interface can save. It answ
 | `features/editor` | Reading and writing Markdown, blocks, saving, conflicts. See [EDITOR.md](EDITOR.md) |
 | `features/review` | Reviewing, practice tests, celebrations. See [REVIEW.md](REVIEW.md) |
 | `features/blocks` | Shows interactive blocks, decides when they run, builds their pages and checks what they say |
-| `features/dashboard` | `useBoard`: the blocks, shared by every tab and saved shortly after a change. `widgets.tsx` draws them |
-| `features/library` | `useLibrary`: the items, saved shortly after a change. `Viewer` shows PDFs, pictures and videos in the pane, `audio.ts` plays and records. pdf.js loads with the first PDF |
+| `features/dashboard` | `useBoard`: the blocks, shared by every tab and saved shortly after a change. `widgets.tsx` draws them, `taskDrag.tsx` moves to-dos within a list and between lists |
+| `features/library` | `useLibrary`: the items, saved shortly after a change. `Viewer` shows PDFs, pictures and videos in the pane, `audio.ts` plays and records. pdf.js loads with the first PDF. `reading.ts` remembers the page the user stopped at, `arrange.ts` sorts Cards and List like the bookshelf |
+| `features/bookshelf` | The Library's PDFs on pixel art shelves. `layout.ts` decides what stands where, `spines.ts` draws a spine from the colors of the cover, `pets.png` and `things.png` have the pets and decorations, `scene.ts` draws the case and the lamplight, `Roam.tsx` moves the pets |
 | `features/transfer` | The import, export and restore dialogs, opened from Settings |
 | `features/constellation` | `stars.ts` decides which stars and lines there are, `layout.ts` gives them places, `sky.ts` moves them and the camera, `paint.ts` draws them |
 | `ui` | Shared pieces: icons, menu, dialog, message. `Avatar.tsx` stacks the layers of a character, so the eyes can blink. Each layer is a WebP file in `ui/avatar`, and its name says where it goes and what it does. `daylight.ts` decides which view from the window is seen at which hour |
@@ -70,6 +72,7 @@ Closing the window sends `closing` and waits, so the interface can save. It answ
 - After each action the vault is read again from Rust, so the window can't drift from the files.
 - `Tree.tsx` holds the sidebar's selection as keys. Only rows that can be seen count as selected, so nothing hidden is ever deleted. `useVault` takes a list for `move`, `place` and `remove`, with one undo for all of it.
 - Split view: each tab belongs to a side, and each side has a tab in front (`useTabs.ts`). Moving a tab across or closing the last one on a side goes through there too. `session.json` remembers the split.
+- Tab strip: each side has pinned tabs, then loose tabs and groups. `strip.ts` holds that arrangement as pure functions, and `TabStrip.tsx` works on a copy while a tab is dragged and hands it to `useTabs` on release. Panes stay in their own order, so moving a tab doesn't restart what is open in it.
 - Shortcuts that work everywhere are listed in `app/shortcuts.ts`. Nothing else may name their keys, because the user can change them: read them from `ShortcutContext`. `settings.json` keeps only the changes. `refusal` lists the keys that can't be taken, and a test compares it with the editor's.
 - A note is identified by its path. When it moves, `onMoved` updates open tabs, closed folders and drafts.
 - Folders with more than 40 notes draw only the rows near the visible part (`LongList`).

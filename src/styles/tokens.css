@@ -5,6 +5,14 @@
   --accent-ink: #8a4a00;
   --on-accent: #000000;
   --mono: "JetBrains Mono Variable", ui-monospace, Menlo, monospace;
+  --group-blue: #3f7fdc;
+  --group-green: #3f9b52;
+  --group-orange: #dd7326;
+  --group-purple: #8d5fd0;
+  --group-red: #d44a4a;
+  --group-teal: #1f9c9c;
+  --group-yellow: #c99a12;
+  --group-gray: #8a8a92;
   --math: "STIX Two Text", "Cambria Math", Georgia, serif;
   font:
     100% / 1.5 "SF Pro Text",

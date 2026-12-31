@@ -428,6 +428,54 @@ test('blocks are added, filled in and arranged, and stay that way', async () => 
   await sees('Clear 1 done');
 });
 
+test('tasks are dragged into order, to another list, and back with Escape', async () => {
+  await click('button', 'Add block');
+  await sleep(400);
+  await app.keys('Enter');
+  await until('the new task', () =>
+    app.run('return document.activeElement?.matches(".todo textarea") && !document.activeElement.value'),
+  );
+  await type('later');
+  await sleep(600);
+  const lists = () =>
+    app.run<string[]>(
+      `return [...document.querySelectorAll('.pane[data-active=true] [data-list]')].map(list => [...list.querySelectorAll('textarea')].map(t => t.value).join(' '))`,
+    );
+  const grip = (task: string) =>
+    until(task, () =>
+      app.run<Point | null>(
+        `const field = [...document.querySelectorAll('.pane[data-active=true] .todo textarea')].find(t => t.value === args[0]);
+         const row = field?.closest('li');
+         row?.scrollIntoView({ block: 'nearest' });
+         const box = row?.querySelector('.task-grip').getBoundingClientRect();
+         return box ? { x: box.x + box.width / 2, y: box.y + box.height / 2 } : null;`,
+        task,
+      ),
+    );
+  expect(await lists()).toEqual(['read rest', 'later']);
+  await app.run(`document.querySelector('.todo').scrollIntoView({ block: 'center' })`);
+  const [read, rest] = [await grip('read'), await grip('rest')];
+  await app.mouse([read, { x: read.x, y: read.y + 12 }, { x: read.x + 4, y: rest.y + 6 }], 0, () =>
+    shoot('task-in-hand'),
+  );
+  await until('the new order', async () => (await lists())[0] === 'rest read');
+  await until('the task to land', () => app.run(`return !document.querySelector('.held-task, [data-dragging]')`));
+
+  const [from, to] = [await grip('read'), await grip('later')];
+  await app.mouse([from, { x: from.x + 8, y: from.y + 8 }, { x: to.x + 20, y: to.y - 8 }], 0, async () => {
+    expect(await lists()).toEqual(['rest', 'read later']);
+    await app.keys('Escape');
+  });
+  await until('the order from before', async () => (await lists()).join('|') === 'rest read|later');
+  await sleep(500);
+  await app.mouse([from, { x: from.x + 8, y: from.y + 8 }, { x: to.x + 20, y: to.y - 8 }]);
+  await until('the task in the other list', async () => (await lists()).join('|') === 'rest|read later');
+  await sleep(700);
+  await app.close();
+  app = await openApp(home);
+  await until('the lists', async () => (await lists()).join('|') === 'rest|read later');
+});
+
 test('two thousand notes stay smooth', async () => {
   for (let n = 0; n < 2000; n++)
     write(

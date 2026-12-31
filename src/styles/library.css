@@ -197,6 +197,12 @@
   color: var(--ink-2);
   font-variant-numeric: tabular-nums;
 }
+.chips .more {
+  background: var(--fill);
+}
+.chips .more:hover {
+  background: var(--fill-2);
+}
 .chips button:hover {
   background: var(--fill);
 }
@@ -305,8 +311,8 @@ option {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
-.select-bar .secondary {
-  margin-left: auto;
+.select-bar .textlink {
+  margin-right: auto;
 }
 .res-check {
   position: absolute;

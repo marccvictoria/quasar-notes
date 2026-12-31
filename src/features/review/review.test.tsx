@@ -93,7 +93,7 @@ beforeEach(() => {
     pictures: [],
     order: {},
     trash: 0,
-    session: { tabs: [], active: 0, closed: [], split: null },
+    session: { tabs: [], active: 0, closed: [], split: null, pinned: [], groups: [] },
     backup: null,
   });
   vi.mocked(ipc.dashboard).mockResolvedValue(null);

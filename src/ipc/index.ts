@@ -9,6 +9,7 @@ import type { AttachedFiles } from './generated/AttachedFiles';
 import type { Attempt } from './generated/Attempt';
 import type { Backups } from './generated/Backups';
 import type { Block } from './generated/Block';
+import type { Bookshelf } from './generated/Bookshelf';
 import type { ClashChoice } from './generated/ClashChoice';
 import type { CommandError } from './generated/CommandError';
 import type { DueCard } from './generated/DueCard';
@@ -31,6 +32,7 @@ import type { Picture } from './generated/Picture';
 import type { Place } from './generated/Place';
 import type { Preferences } from './generated/Preferences';
 import type { Progress } from './generated/Progress';
+import type { Reading } from './generated/Reading';
 import type { Reviews } from './generated/Reviews';
 import type { Session } from './generated/Session';
 import type { SkyOptions } from './generated/SkyOptions';
@@ -48,11 +50,18 @@ import type { VideoDetails } from './generated/VideoDetails';
 /** The only place the interface talks to native code. `cargo test` generates the types. */
 
 export { listenToFrame } from './gate';
+export type { GroupColor } from './generated/GroupColor';
 export type { Left } from './generated/Left';
 export type { Note } from './generated/Note';
+export type { OnShelf } from './generated/OnShelf';
+export type { Order } from './generated/Order';
+export type { Pet } from './generated/Pet';
+export type { PetPlace } from './generated/PetPlace';
 export type { RecentVault } from './generated/RecentVault';
 export type { SnapshotInfo } from './generated/SnapshotInfo';
 export type { SoundFormat } from './generated/SoundFormat';
+export type { Task } from './generated/Task';
+export type { ThingKind } from './generated/ThingKind';
 export type {
   AddedFiles,
   Answer,
@@ -61,6 +70,7 @@ export type {
   Attempt,
   Backups,
   Block,
+  Bookshelf,
   ClashChoice,
   CommandError,
   DueCard,
@@ -83,6 +93,7 @@ export type {
   Place,
   Preferences,
   Progress,
+  Reading,
   Reviews,
   Session,
   SkyOptions,
@@ -196,6 +207,12 @@ export const libraryFile = (id: string) => invoke<ArrayBuffer>('library_file', {
 export const libraryCover = (id: string) => invoke<ArrayBuffer>('library_cover', { id });
 export const saveLibraryCover = (id: string, jpeg: Uint8Array) =>
   invoke<void>('save_library_cover', { id, jpeg: [...jpeg] });
+/** How the bookshelf is arranged. Null if the user never changed it. */
+export const bookshelf = () => invoke<Bookshelf | null>('bookshelf');
+export const saveBookshelf = (shelf: Bookshelf) => invoke<void>('save_bookshelf', { shelf });
+/** Where the user stopped in each PDF whose length is known. */
+export const reading = () => invoke<Reading[]>('reading');
+export const saveReading = (reading: Reading) => invoke<void>('save_reading', { reading });
 /** Where a link in a note leads in the Library, if it does. */
 export const followLibraryLink = (from: string, target: string, wiki: boolean) =>
   invoke<Place | null>('follow_library_link', { from, target, wiki });

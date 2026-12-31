@@ -1,11 +1,15 @@
-/** A PDF with a line of text near the top and one near the bottom of each page. */
-export function pdf(pages: [string, string][]) {
+/**
+ * A PDF with a line of text near the top and one near the bottom of each page. `paper` colors the
+ * pages: red, green and blue from 0 to 1.
+ */
+export function pdf(pages: [string, string][], paper?: string) {
   const objects = [
     '<< /Type /Catalog /Pages 2 0 R >>',
     `<< /Type /Pages /Count ${pages.length} /Kids [${pages.map((_, i) => `${4 + i * 2} 0 R`).join(' ')}] >>`,
     '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
     ...pages.flatMap(([top, bottom], i) => {
-      const text = `BT /F1 22 Tf 60 720 Td (${top}) Tj ET BT /F1 14 Tf 60 90 Td (${bottom}) Tj ET`;
+      const fill = paper ? `${paper} rg 0 0 612 792 re f 0 0 0 rg ` : '';
+      const text = `${fill}BT /F1 22 Tf 60 720 Td (${top}) Tj ET BT /F1 14 Tf 60 90 Td (${bottom}) Tj ET`;
       return [
         `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents ${5 + i * 2} 0 R >>`,
         `<< /Length ${text.length} >>\nstream\n${text}\nendstream`,

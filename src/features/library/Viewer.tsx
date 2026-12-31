@@ -10,6 +10,7 @@ import { Moments } from './Moments';
 import { type Highlight, highlightKey, highlightsOf, momentsOf } from './marks';
 import { nameOfItem, youtubeId } from './model';
 import type { Spot, Writer } from './passage';
+import { useReadingPlace } from './reading';
 import { useItemLinks } from './useItemLinks';
 import { useKeptPlace } from './useKeptPlace';
 import type { Library } from './useLibrary';
@@ -157,9 +158,11 @@ const NONE: Highlight[] = [];
 /** Dragging through a color picker sends many colors. Only the last one is worth writing down. */
 const COLOR_AFTER_MS = 250;
 
-function Pdf({ pages, item, spot, store, openNote }: Props) {
+function Pdf({ pages, item, spot, library, store, openNote }: Props) {
   const { id } = item;
   const [doc, setDoc] = useState<PDFDocumentProxy | null>(null);
+  // First, so that the other one keeps the page this one goes to.
+  useReadingPlace(pages, doc, id, spot !== null, library.places);
   useKeptPlace(pages, doc);
   const [ratio, setRatio] = useState(1.3);
   const [problem, setProblem] = useState('');

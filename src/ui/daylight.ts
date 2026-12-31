@@ -80,6 +80,14 @@ function subscribe(listener: () => void) {
   };
 }
 
+/** Whether it is fully night outside at an hour of the day, from 0 to 24. */
+export const isNight = (hour: number) => {
+  const light = lightAt(hour);
+  return light.at(-1)?.time === 'night' && light.at(-1)?.opacity === 1;
+};
+/** Whether it is night by the clock of this computer. */
+export const useNight = () => useSyncExternalStore(subscribe, () => isNight(minute() / 60));
+
 /** The light the user chose, or the one for the time on this computer. */
 export function useLight(choice: AvatarLight): Layer[] {
   const now = useSyncExternalStore(subscribe, minute);

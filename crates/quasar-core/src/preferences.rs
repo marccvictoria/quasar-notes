@@ -135,9 +135,10 @@ pub struct Preferences {
     #[cfg_attr(feature = "types", ts(type = "Record<string, string | null>"))]
     pub shortcuts: BTreeMap<String, Option<String>>,
     /// How the Library shows its items.
-    #[cfg_attr(feature = "types", ts(type = "'grid' | 'list'"))]
+    #[cfg_attr(feature = "types", ts(type = "'grid' | 'list' | 'shelf'"))]
     pub library_layout: String,
-    /// What the Library groups its items by.
+    /// What the Library groups its items by. `topic` follows the order of the bookshelf, which is
+    /// by topic until the user changes it.
     #[cfg_attr(feature = "types", ts(type = "'none' | 'topic' | 'kind'"))]
     pub library_group: String,
     /// The user's name.
@@ -196,7 +197,7 @@ impl Preferences {
         if !["quasar", "ember", "nebula"].contains(&self.family.as_str()) {
             self.family = usual.family;
         }
-        if !["grid", "list"].contains(&self.library_layout.as_str()) {
+        if !["grid", "list", "shelf"].contains(&self.library_layout.as_str()) {
             self.library_layout = usual.library_layout;
         }
         if !["none", "topic", "kind"].contains(&self.library_group.as_str()) {

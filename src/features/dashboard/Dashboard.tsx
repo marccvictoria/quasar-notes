@@ -10,6 +10,7 @@ import type { SetPreferences } from '../settings/usePreferences';
 import { hiddenFolders } from '../vault/model';
 import { ResizeHandles } from './ResizeHandles';
 import { shapeOf, sized } from './shape';
+import { TaskDragArea } from './taskDrag';
 import { type BlockType, type Board, blockTypes, catalog, isSingle, type Size } from './useBoard';
 import { type Shared, Widget } from './widgets';
 
@@ -118,85 +119,87 @@ export function Dashboard({
           </button>
         </div>
       )}
-      <div className="board" ref={grid}>
-        <AnimatePresence initial={false} mode="popLayout">
-          {blocks?.map((block, i) => (
-            <motion.section
-              key={block.id}
-              data-id={block.id}
-              className={`widget ${block.size}`}
-              style={shapeOf(block)}
-              layout="position"
-              drag={editing}
-              dragSnapToOrigin
-              dragMomentum={false}
-              whileDrag={{ scale: 1.03, zIndex: 5 }}
-              onDrag={(_, { point }) => onDrag(block.id, point)}
-              onDragEnd={() => {
-                over.current = null;
-              }}
-              initial={{ opacity: 0, scale: 0.94 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.94, transition: { duration: 0.14 } }}
-              transition={spring}
-              tabIndex={editing ? 0 : undefined}
-              aria-label={editing ? `${catalog[block.type].name}. Arrow keys move it, Delete removes it.` : undefined}
-              onKeyDown={e => {
-                if (!editing || e.target !== e.currentTarget) return;
-                const step = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key];
-                if (step) {
-                  e.preventDefault();
-                  board.move(block.id, i + step);
-                } else if (e.key === 'Delete' || e.key === 'Backspace') {
-                  e.preventDefault();
-                  board.remove(block.id);
-                }
-              }}
-            >
-              {editing && (
-                <div className="widget-tools" onPointerDownCapture={e => e.stopPropagation()}>
-                  {/* biome-ignore lint/a11y/useSemanticElements: a fieldset is for forms. */}
-                  <div className="segmented" role="group" aria-label="Size">
-                    {(['small', 'medium', 'large'] as const).map(size => (
-                      <button
-                        key={size}
-                        type="button"
-                        aria-pressed={block.size === size && !block.width && !block.height}
-                        aria-label={sizes[size]}
-                        title={sizes[size]}
-                        onClick={() => board.put(sized(block, size))}
-                      >
-                        {sizes[size].charAt(0)}
-                      </button>
-                    ))}
+      <TaskDragArea area={grid} onMove={board.moveTask}>
+        <div className="board" ref={grid}>
+          <AnimatePresence initial={false} mode="popLayout">
+            {blocks?.map((block, i) => (
+              <motion.section
+                key={block.id}
+                data-id={block.id}
+                className={`widget ${block.size}`}
+                style={shapeOf(block)}
+                layout="position"
+                drag={editing}
+                dragSnapToOrigin
+                dragMomentum={false}
+                whileDrag={{ scale: 1.03, zIndex: 5 }}
+                onDrag={(_, { point }) => onDrag(block.id, point)}
+                onDragEnd={() => {
+                  over.current = null;
+                }}
+                initial={{ opacity: 0, scale: 0.94 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.94, transition: { duration: 0.14 } }}
+                transition={spring}
+                tabIndex={editing ? 0 : undefined}
+                aria-label={editing ? `${catalog[block.type].name}. Arrow keys move it, Delete removes it.` : undefined}
+                onKeyDown={e => {
+                  if (!editing || e.target !== e.currentTarget) return;
+                  const step = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key];
+                  if (step) {
+                    e.preventDefault();
+                    board.move(block.id, i + step);
+                  } else if (e.key === 'Delete' || e.key === 'Backspace') {
+                    e.preventDefault();
+                    board.remove(block.id);
+                  }
+                }}
+              >
+                {editing && (
+                  <div className="widget-tools" onPointerDownCapture={e => e.stopPropagation()}>
+                    {/* biome-ignore lint/a11y/useSemanticElements: a fieldset is for forms. */}
+                    <div className="segmented" role="group" aria-label="Size">
+                      {(['small', 'medium', 'large'] as const).map(size => (
+                        <button
+                          key={size}
+                          type="button"
+                          aria-pressed={block.size === size && !block.width && !block.height}
+                          aria-label={sizes[size]}
+                          title={sizes[size]}
+                          onClick={() => board.put(sized(block, size))}
+                        >
+                          {sizes[size].charAt(0)}
+                        </button>
+                      ))}
+                    </div>
+                    <button
+                      type="button"
+                      className="tool"
+                      aria-label={`Remove ${catalog[block.type].name}`}
+                      title="Remove"
+                      onClick={() => board.remove(block.id)}
+                    >
+                      <Icon name="close" />
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    className="tool"
-                    aria-label={`Remove ${catalog[block.type].name}`}
-                    title="Remove"
-                    onClick={() => board.remove(block.id)}
-                  >
-                    <Icon name="close" />
-                  </button>
+                )}
+                {editing && <ResizeHandles block={block} put={board.put} />}
+                <div inert={editing}>
+                  <Widget
+                    {...shared}
+                    schedule={preferences.schedule}
+                    hidden={hiddenFolders(preferences)}
+                    constellation={preferences.constellation}
+                    block={block}
+                    put={board.put}
+                    fresh={fresh === block.id}
+                  />
                 </div>
-              )}
-              {editing && <ResizeHandles block={block} put={board.put} />}
-              <div inert={editing}>
-                <Widget
-                  {...shared}
-                  schedule={preferences.schedule}
-                  hidden={hiddenFolders(preferences)}
-                  constellation={preferences.constellation}
-                  block={block}
-                  put={board.put}
-                  fresh={fresh === block.id}
-                />
-              </div>
-            </motion.section>
-          ))}
-        </AnimatePresence>
-      </div>
+              </motion.section>
+            ))}
+          </AnimatePresence>
+        </div>
+      </TaskDragArea>
       {blocks?.length === 0 && <p className="none empty">Your dashboard is empty. Add a block to get started.</p>}
 
       {blocks && (

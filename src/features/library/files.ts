@@ -44,9 +44,13 @@ async function jpegOf(canvas: HTMLCanvasElement) {
   return new Uint8Array(await blob.arrayBuffer());
 }
 
+/** How many pages each PDF has that was opened for its cover. */
+const lengths = new Map<string, number>();
+
 async function coverOfPdf(id: string) {
   const doc = await openPdf(id);
   try {
+    lengths.set(id, doc.numPages);
     const canvas = document.createElement('canvas');
     await (await drawPage(doc, 1, COVER_WIDTH, canvas)).task.promise;
     return await jpegOf(canvas);
@@ -100,7 +104,10 @@ const covers = new Map<string, { video: string | null; url: Promise<string | nul
 let line: Promise<unknown> = Promise.resolve();
 
 /** For an item that got another file. */
-export const forgetCover = (id: string) => covers.delete(id);
+export const forgetCover = (id: string) => {
+  covers.delete(id);
+  lengths.delete(id);
+};
 
 /** The address of an item's picture, or null. Pictures are made one at a time, so a full shelf doesn't slow typing. */
 export function coverOf(item: ipc.LibraryItem): Promise<string | null> {
@@ -119,6 +126,21 @@ export function coverOf(item: ipc.LibraryItem): Promise<string | null> {
   );
   covers.set(item.id, { video, url });
   return url;
+}
+
+/** How many pages a PDF has. Null if it can't be opened. Waits its turn behind the pictures. */
+export async function pagesOf({ id }: ipc.LibraryItem): Promise<number | null> {
+  const known = lengths.get(id);
+  if (known !== undefined) return known || null;
+  const read = line.then(async () => {
+    const doc = await openPdf(id);
+    lengths.set(id, doc.numPages);
+    void doc.loadingTask.destroy();
+  });
+  // 0 keeps it from being tried again and again.
+  line = read.catch(() => void lengths.set(id, 0));
+  await line;
+  return lengths.get(id) || null;
 }
 
 // ---- Sound ---------------------------------------------------------------

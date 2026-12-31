@@ -74,9 +74,10 @@ shortcuts: Record<string, string | null>,
 /**
  * How the Library shows its items.
  */
-libraryLayout: 'grid' | 'list', 
+libraryLayout: 'grid' | 'list' | 'shelf', 
 /**
- * What the Library groups its items by.
+ * What the Library groups its items by. `topic` follows the order of the bookshelf, which is
+ * by topic until the user changes it.
  */
 libraryGroup: 'none' | 'topic' | 'kind', 
 /**

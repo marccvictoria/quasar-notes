@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as ipc from '../../ipc';
-import { explain } from '../../lib/words';
+import { count, explain } from '../../lib/words';
 import type { VaultStore } from '../vault/useVault';
 import { stopAudio } from './audio';
 import { forgetCover } from './files';
-import { type Details, detailsOf, topicsFor, youtubeId } from './model';
+import { type Details, detailsOf, nameOfItem, topicsFor, youtubeId } from './model';
+import { ReadingPlaces } from './reading';
 
 const SAVE_AFTER_MS = 400;
 
@@ -13,6 +14,7 @@ export function useLibrary(store: VaultStore, active: boolean) {
   const { vault, say, removeResources } = store;
   const [items, setItems] = useState<ipc.LibraryItem[] | null>(null);
   const [problem, setProblem] = useState('');
+  const [places] = useState(() => new ReadingPlaces());
   const latest = useRef(items);
   latest.current = items;
   /** Changed, but not yet in the database. */
@@ -28,7 +30,8 @@ export function useLibrary(store: VaultStore, active: boolean) {
 
   const load = useCallback(async () => {
     try {
-      const found = await ipc.library();
+      const [found, reading] = await Promise.all([ipc.library(), ipc.reading()]);
+      places.load(reading);
       const mine = new Map(latest.current?.map(item => [item.id, item]));
       show(() =>
         found.map(item => ({ ...item, ...(unsaved.current.has(item.id) ? detailsOf(mine.get(item.id) ?? item) : {}) })),
@@ -37,7 +40,7 @@ export function useLibrary(store: VaultStore, active: boolean) {
     } catch (error) {
       setProblem(explain(error));
     }
-  }, [show]);
+  }, [show, places]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new revision means that something may have come back from the trash.
   useEffect(() => {
     if (!active) return;
@@ -64,10 +67,10 @@ export function useLibrary(store: VaultStore, active: boolean) {
           return false;
         }
       }
-      return true;
+      return places.flush();
     });
     return saving.current;
-  }, [say]);
+  }, [say, places]);
 
   const actions = useMemo(() => {
     const update = (id: string, change: Partial<Details>) => {
@@ -118,6 +121,18 @@ export function useLibrary(store: VaultStore, active: boolean) {
         // It can be another version of the recording. It is measured again when it plays.
         if (found.kind === 'recording') update(id, { seconds: null, peaks: null });
       },
+      /** Puts them all in one topic, or in none. */
+      sort: (moving: ipc.LibraryItem[], topic: string | null) => {
+        const changed = moving.filter(item => item.topic !== topic);
+        const [first] = changed;
+        if (!first) return;
+        for (const { id } of changed) update(id, { topic });
+        const one = changed.length === 1;
+        const what = one ? `“${nameOfItem(first)}”` : count(changed.length, 'item');
+        say(`${what} ${one ? 'is' : 'are'} now ${topic === null ? 'unsorted' : `in ${topic}`}`, async () => {
+          for (const item of changed) update(item.id, { topic: item.topic });
+        });
+      },
       remove: async (going: ipc.LibraryItem[]) => {
         for (const { id } of going) stopAudio(id);
         // First, or a late save would be refused.
@@ -130,6 +145,6 @@ export function useLibrary(store: VaultStore, active: boolean) {
   }, [flush, removeResources, say, show]);
 
   const topics = useMemo(() => topicsFor(items ?? [], vault), [items, vault]);
-  return { items, topics, problem, load, flush, ...actions };
+  return { items, topics, problem, places, load, flush, ...actions };
 }
 export type Library = ReturnType<typeof useLibrary>;

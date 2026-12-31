@@ -25,6 +25,7 @@ const MIGRATIONS: &[&str] = &[
     include_str!("../../migrations/0002_dashboard.sql"),
     include_str!("../../migrations/0003_block_state.sql"),
     include_str!("../../migrations/0004_library.sql"),
+    include_str!("../../migrations/0005_bookshelf.sql"),
 ];
 
 /// How well the user knew a card.
@@ -361,7 +362,8 @@ impl Store {
         Ok(self.db.query_row(
             "SELECT NOT EXISTS (SELECT 1 FROM review_log) AND NOT EXISTS (SELECT 1 FROM test_attempts)
                  AND NOT EXISTS (SELECT 1 FROM dashboard) AND NOT EXISTS (SELECT 1 FROM block_state)
-                 AND NOT EXISTS (SELECT 1 FROM library_items)",
+                 AND NOT EXISTS (SELECT 1 FROM library_items)
+                 AND NOT EXISTS (SELECT 1 FROM bookshelf) AND NOT EXISTS (SELECT 1 FROM reading)",
             [],
             |row| row.get(0),
         )?)
@@ -442,7 +444,7 @@ pub(crate) fn continues(older: &Path, newer: &Path) -> Result<bool> {
     // The log only grows, so one shared review means that all before it are shared too.
     let Some((id, card, at)) = latest else {
         let (older, newer) = (open(older)?, open(newer)?);
-        for table in ["dashboard", "library_items"] {
+        for table in ["dashboard", "library_items", "bookshelf", "reading"] {
             if has_rows(&older, table)? && !has_rows(&newer, table)? {
                 return Ok(false);
             }
@@ -510,6 +512,7 @@ fn verify(db: &Connection, file: &Path, newest: usize) -> Result<i64> {
     Ok(version)
 }
 
+mod bookshelf;
 mod library;
 mod past;
 pub(crate) use past::Past;

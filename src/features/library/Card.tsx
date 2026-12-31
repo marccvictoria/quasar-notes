@@ -20,6 +20,8 @@ export interface Shelf {
   onShow: (item: LibraryItem) => void;
   /** Set while things are being selected: whether this one is. */
   picked?: boolean | undefined;
+  /** How deep the title is as a heading: 2 when no topic is named above it. */
+  level?: 2 | 3;
 }
 interface Props extends Shelf {
   item: LibraryItem;
@@ -48,7 +50,7 @@ export function Pin({ item, library }: { item: LibraryItem; library: Library }) 
 }
 
 /** The title opens the thing itself. The rest of the card opens its details. */
-function CardTitle({ item, library, onOpen, onShow }: Props) {
+function CardTitle({ item, library, onOpen, onShow, level = 3 }: Props) {
   const sound = useSound(item, library);
   const how = opensIn(item);
   const hint = {
@@ -64,7 +66,7 @@ function CardTitle({ item, library, onOpen, onShow }: Props) {
     else onOpen(item.id, originOf(e));
   };
   return (
-    <h3>
+    <h3 aria-level={level}>
       <button type="button" className="res-title" title={hint} onClick={open}>
         {nameOfItem(item)}
       </button>

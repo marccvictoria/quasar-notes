@@ -1,13 +1,16 @@
-import { useEffect, useRef, useState } from 'react';
+import { animate, type MotionValue, motion, useMotionValue, useReducedMotion } from 'motion/react';
+import { type ReactNode, use, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Block, SkyOptions } from '../../ipc';
 import { count, when } from '../../lib/words';
 import { GrowingText } from '../../ui/GrowingText';
 import { opener } from '../../ui/hooks';
 import { Icon } from '../../ui/Icon';
+import { spring } from '../../ui/motion';
 import { Constellation } from '../constellation/Constellation';
 import type { Places } from '../constellation/layout';
 import type { ReviewStore } from '../review/useReviews';
 import type { Vault } from '../vault/model';
+import { Grip, TaskDragContext, topWithin } from './taskDrag';
 import { type BlockOf, newId } from './useBoard';
 
 const LISTED = 5;
@@ -139,10 +142,23 @@ function useFresh<T extends HTMLElement>(fresh: boolean) {
 
 function Todo({ block, put, fresh }: Own<'todo'>) {
   const { tasks } = block;
-  const [focus, setFocus] = useState(fresh ? (tasks[0]?.id ?? null) : null);
+  const { held, lift } = use(TaskDragContext);
+  const [focus, setFocus] = useState<{ id: string; at?: number } | null>(
+    fresh && tasks[0] ? { id: tasks[0].id } : null,
+  );
+  const [said, setSaid] = useState('');
   const root = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (focus) root.current?.querySelector<HTMLElement>(`[data-task="${focus}"] textarea`)?.focus();
+  const offsets = useSlides(
+    root,
+    tasks.map(t => t.id),
+    held,
+  );
+  // Before the screen is drawn, so that a task that is moved with the keyboard never seems to lose it.
+  useLayoutEffect(() => {
+    if (!focus) return;
+    const field = root.current?.querySelector<HTMLTextAreaElement>(`[data-task="${focus.id}"] textarea`);
+    field?.focus();
+    if (focus.at !== undefined) field?.setSelectionRange(focus.at, focus.at);
   }, [focus]);
   const set = (next: typeof tasks) => put({ ...block, tasks: next });
   const change = (id: string, part: Partial<(typeof tasks)[number]>) =>
@@ -150,11 +166,11 @@ function Todo({ block, put, fresh }: Own<'todo'>) {
   const insert = (at: number) => {
     const task = { id: newId(), text: '', done: false };
     set(tasks.toSpliced(at, 0, task));
-    setFocus(task.id);
+    setFocus({ id: task.id });
   };
   const done = tasks.filter(t => t.done).length;
   return (
-    <div ref={root} className="todo">
+    <div ref={root} className="todo" data-list={block.id}>
       <header>
         <input
           className="widget-title"
@@ -171,7 +187,18 @@ function Todo({ block, put, fresh }: Own<'todo'>) {
       </header>
       <ul>
         {tasks.map((task, i) => (
-          <li key={task.id} data-task={task.id} data-done={task.done || undefined}>
+          <Row key={task.id} id={task.id} offsets={offsets} done={task.done} held={task.id === held}>
+            <button
+              type="button"
+              className="task-grip"
+              tabIndex={-1}
+              // With the keyboard, Alt with an arrow moves a task.
+              aria-hidden="true"
+              title="Drag to move"
+              onPointerDown={e => lift(e, task)}
+            >
+              <Grip />
+            </button>
             {/* biome-ignore lint/a11y/useSemanticElements: the check is drawn as an icon. */}
             <button
               type="button"
@@ -184,29 +211,100 @@ function Todo({ block, put, fresh }: Own<'todo'>) {
             </button>
             <GrowingText
               aria-label="Task"
+              aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
               placeholder="New task"
               value={task.text}
               onChange={text => change(task.id, { text: text.replace(/\n/g, ' ') })}
               onKeyDown={e => {
                 if (e.nativeEvent.isComposing) return;
-                if (e.key === 'Enter') {
+                if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+                  e.preventDefault();
+                  const to = i + (e.key === 'ArrowUp' ? -1 : 1);
+                  if (to < 0 || to >= tasks.length) return;
+                  set(tasks.toSpliced(i, 1).toSpliced(to, 0, task));
+                  setFocus({ id: task.id, at: e.currentTarget.selectionStart });
+                  setSaid(`Moved to ${to + 1} of ${tasks.length}`);
+                } else if (e.key === 'Enter') {
                   e.preventDefault();
                   if (task.text.trim()) insert(i + 1);
                 } else if (e.key === 'Backspace' && !task.text) {
                   e.preventDefault();
                   set(tasks.filter(t => t.id !== task.id));
-                  setFocus(tasks[i - 1]?.id ?? null);
+                  const before = tasks[i - 1];
+                  if (before) setFocus({ id: before.id, at: before.text.length });
                 }
               }}
             />
-          </li>
+          </Row>
         ))}
       </ul>
       <button type="button" className="add-task" onClick={() => insert(tasks.length)}>
         <Icon name="plus" />
         Add task
       </button>
+      <p className="sr-only" role="status">
+        {said}
+      </p>
     </div>
+  );
+}
+
+type Slides = Map<string, MotionValue<number>>;
+
+/** Lets the tasks of a list slide to their new places when their order changes. */
+function useSlides(root: { current: HTMLElement | null }, ids: string[], held: string | null) {
+  const settle = useReducedMotion() ? { duration: 0 } : spring;
+  const [offsets] = useState<Slides>(() => new Map());
+  const last = useRef({ order: '', tops: new Map<string, number>() });
+  useLayoutEffect(() => {
+    const list = root.current;
+    if (!list) return;
+    const order = ids.join();
+    const tops = new Map<string, number>();
+    for (const row of list.querySelectorAll<HTMLElement>('[data-task]')) {
+      const id = row.dataset.task ?? '';
+      const top = topWithin(row, list);
+      tops.set(id, top);
+      const y = offsets.get(id);
+      const before = last.current.tops.get(id);
+      if (!y) continue;
+      // The one in the hand is drawn elsewhere, and its empty place goes at once where it would land.
+      if (id === held) y.jump(0);
+      // Typing also moves the tasks below, but those should keep up with it.
+      else if (before !== undefined && before !== top && order !== last.current.order) {
+        y.set(before + y.get() - top);
+        animate(y, 0, settle);
+      }
+    }
+    last.current = { order, tops };
+  });
+  return offsets;
+}
+
+function Row({
+  id,
+  offsets,
+  done,
+  held,
+  children,
+}: {
+  id: string;
+  offsets: Slides;
+  done: boolean;
+  held: boolean;
+  children: ReactNode;
+}) {
+  const y = useMotionValue(0);
+  useLayoutEffect(() => {
+    offsets.set(id, y);
+    return () => {
+      if (offsets.get(id) === y) offsets.delete(id);
+    };
+  }, [id, offsets, y]);
+  return (
+    <motion.li style={{ y }} data-task={id} data-done={done || undefined} data-held={held || undefined}>
+      {children}
+    </motion.li>
   );
 }
 

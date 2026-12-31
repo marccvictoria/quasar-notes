@@ -103,7 +103,7 @@ export function topicsFor(items: LibraryItem[], vault: Vault) {
   const own = vault
     .foldersIn('')
     .map(nameOf)
-    .filter(name => !['Inbox', 'Atomic', 'Library', 'Practice tests'].includes(name));
+    .filter(name => !['Inbox', 'Atomic', 'Attachments', 'Library', 'Practice tests'].includes(name));
   return [...new Set([...usedTopics(items), ...own])];
 }
 

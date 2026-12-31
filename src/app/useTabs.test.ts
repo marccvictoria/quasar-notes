@@ -1,10 +1,11 @@
 import { act, renderHook } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import type { Split } from '../ipc';
-import { type Tab, useTabs, viewOf } from './useTabs';
+import type { Session, Split } from '../ipc';
+import { gather, groupsOf, join, leave, pin, type Strip, shift, stripOf, unpin } from './strip';
+import { groupingOf, type Tab, useTabs, viewOf } from './useTabs';
 
-const open = (tabs: (string | null)[] = [], active = 0, split: Split | null = null) => {
-  const { result } = renderHook(() => useTabs({ tabs, active, split }));
+const open = (tabs: (string | null)[] = [], active = 0, split: Split | null = null, more: Partial<Session> = {}) => {
+  const { result } = renderHook(() => useTabs({ tabs, active, split, ...more }));
   const named = (tab: Tab | undefined) => {
     const view = tab && viewOf(tab);
     return view?.at === 'note' ? view.path : (view?.at ?? '');
@@ -22,6 +23,31 @@ const open = (tabs: (string | null)[] = [], active = 0, split: Split | null = nu
           .join(' '),
       );
     },
+    /** How the left pane's strip reads: pinned tabs before a line, groups in brackets. */
+    strip: () => {
+      const { pinned, rest } = stripOf(
+        result.current.tabs.filter(tab => !tab.side),
+        result.current.groups,
+        result.current.active,
+      );
+      const names = (list: Tab[]) => list.map(named).join(' ');
+      return [names(pinned), '|', ...rest.map(n => ('tabs' in n ? `${n.name}[${names(n.tabs)}]` : named(n)))].join(' ');
+    },
+    /** Changes the left pane's strip the way its menus do. */
+    arrange: (change: (strip: Strip) => Strip) =>
+      act(() => {
+        const { tabs, groups, active } = result.current;
+        result.current.arrange(
+          change(
+            stripOf(
+              tabs.filter(tab => !tab.side),
+              groups,
+              active,
+            ),
+          ),
+        );
+      }),
+    saved: () => groupingOf(result.current.tabs, result.current.groups),
     id: (name: string) => result.current.tabs.find(tab => named(tab) === name)?.id ?? -1,
     active: () => result.current.tabs.findIndex(tab => tab.id === result.current.active),
   };
@@ -117,4 +143,118 @@ test('goes around the tabs of the pane in use', () => {
   tabs.do(t => t.moveTo(tabs.id('a.md'), 1));
   tabs.do(t => t.cycle(1));
   expect(tabs.panes()).toEqual(['b.md c.md*', 'a.md**']);
+});
+
+const calculus = { name: 'Calculus', color: 'blue', folded: false, tabs: [1, 2] } as const;
+const grouped = (more: Partial<Session> = {}) =>
+  open([null, 'a.md', 'b.md', 'c.md'], 3, null, {
+    pinned: [0],
+    groups: [{ ...calculus, tabs: [...calculus.tabs] }],
+    ...more,
+  });
+
+test('pins and groups come back, and places that make no sense are ignored', () => {
+  const tabs = grouped();
+  expect(tabs.strip()).toBe('home | Calculus[a.md b.md] c.md');
+  expect(tabs.saved()).toEqual({ pinned: [0], groups: [calculus] });
+  const odd = open(['a.md', 'b.md', 'c.md'], 0, null, {
+    pinned: [2, 9],
+    groups: [
+      { ...calculus, tabs: [2, 7] },
+      { ...calculus, name: 'Apart', tabs: [0] },
+    ],
+  });
+  expect(odd.strip()).toBe('c.md | Apart[a.md] b.md');
+});
+
+test('a pinned tab keeps its note, and what is opened from it gets a tab of its own', () => {
+  const tabs = grouped({ active: 0 });
+  tabs.do(t => t.activate(tabs.id('home')));
+  tabs.do(t => t.go({ at: 'note', path: 'd.md' }));
+  expect(tabs.strip()).toBe('home | d.md Calculus[a.md b.md] c.md');
+  tabs.do(t => t.activate(tabs.id('home')));
+  tabs.do(t => t.go({ at: 'note', path: 'c.md' }));
+  expect(tabs.panes()[0]).toBe('home d.md a.md b.md c.md**');
+  tabs.arrange(s => pin(s, [tabs.id('d.md')]));
+  tabs.do(t => t.closeAll([tabs.id('home'), tabs.id('d.md'), tabs.id('c.md')]));
+  expect(tabs.strip()).toBe('home d.md | Calculus[a.md b.md]');
+  // Its note can still be deleted.
+  tabs.do(t => t.close(tabs.id('d.md')));
+  expect(tabs.strip()).toBe('home | Calculus[a.md b.md]');
+});
+
+test('new tabs join the group they were opened from, empty ones only when asked', () => {
+  const tabs = grouped();
+  tabs.do(t => t.activate(tabs.id('a.md')));
+  tabs.do(t => t.open({ at: 'note', path: 'x.md' }));
+  expect(tabs.strip()).toBe('home | Calculus[a.md x.md b.md] c.md');
+  tabs.do(t => t.open());
+  expect(tabs.strip()).toBe('home | Calculus[a.md x.md b.md] home c.md');
+  tabs.do(t => t.openIn(t.groups[0]?.id ?? ''));
+  expect(tabs.strip()).toBe('home | Calculus[a.md x.md b.md home] home c.md');
+});
+
+test('a group that was closed comes back whole', () => {
+  const tabs = grouped();
+  const ids = [tabs.id('a.md'), tabs.id('b.md')];
+  const front = tabs.id('c.md');
+  tabs.do(t => t.closeAll(ids));
+  expect(tabs.strip()).toBe('home | c.md');
+  tabs.do(t => t.reopenAll(ids, front));
+  expect(tabs.strip()).toBe('home | Calculus[a.md b.md] c.md');
+  expect(tabs.active()).toBe(3);
+  tabs.do(t => t.close(tabs.id('b.md')));
+  tabs.do(t => t.reopen());
+  expect(tabs.strip()).toBe('home | Calculus[a.md b.md] c.md');
+});
+
+test('the keyboard passes over folded tabs', () => {
+  const tabs = grouped({ groups: [{ ...calculus, folded: true, tabs: [1, 2] }] });
+  tabs.do(t => t.cycle(-1));
+  expect(tabs.active()).toBe(0);
+  tabs.do(t => t.pick(1));
+  expect(tabs.active()).toBe(3);
+});
+
+test('a tab that changes sides leaves its group, and pins stay pins', () => {
+  const tabs = grouped();
+  tabs.do(t => t.moveTo(tabs.id('a.md'), 1));
+  expect(tabs.strip()).toBe('home | Calculus[b.md] c.md');
+  expect(tabs.panes()[1]).toBe('a.md**');
+  tabs.do(t => t.moveTo(tabs.id('home'), 1));
+  expect(tabs.panes()[1]).toBe('home** a.md');
+  tabs.do(t => t.toggleSplit());
+  expect(tabs.strip()).toBe('home | Calculus[b.md] c.md a.md');
+});
+
+test('tabs move in and out of groups one place at a time, and groups past each other', () => {
+  const tabs = grouped();
+  const c = () => tabs.id('c.md');
+  tabs.arrange(s => shift(s, c(), -1));
+  expect(tabs.strip()).toBe('home | Calculus[a.md b.md c.md]');
+  for (let i = 0; i < 3; i++) tabs.arrange(s => shift(s, c(), -1));
+  expect(tabs.strip()).toBe('home | c.md Calculus[a.md b.md]');
+  tabs.arrange(s => shift(s, c(), -1));
+  tabs.arrange(s => shift(s, tabs.id('home'), 1));
+  expect(tabs.strip()).toBe('home | c.md Calculus[a.md b.md]');
+  tabs.arrange(s => shift(s, groupsOf(s)[0]?.id ?? '', -1));
+  expect(tabs.strip()).toBe('home | Calculus[a.md b.md] c.md');
+});
+
+test('menus group, move, take out, pin and unpin', () => {
+  const tabs = grouped();
+  const ids = (...names: string[]) => names.map(tabs.id);
+  tabs.arrange(s => gather(s, ids('b.md', 'c.md'), 'new'));
+  expect(tabs.strip()).toBe('home | Calculus[a.md] [b.md c.md]');
+  tabs.arrange(s => join(s, ids('a.md', 'home'), 'new'));
+  expect(tabs.strip()).toBe(' | [b.md c.md home a.md]');
+  tabs.arrange(s => leave(s, ids('c.md')));
+  expect(tabs.strip()).toBe(' | [b.md home a.md] c.md');
+  tabs.arrange(s => pin(s, ids('home', 'c.md')));
+  expect(tabs.strip()).toBe('home c.md | [b.md a.md]');
+  tabs.arrange(s => unpin(s, ids('c.md')));
+  expect(tabs.strip()).toBe('home | c.md [b.md a.md]');
+  tabs.arrange(s => ({ ...s, rest: [] }));
+  // A tab the strip didn't know of is never lost.
+  expect(tabs.views()).toHaveLength(4);
 });

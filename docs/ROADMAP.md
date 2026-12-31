@@ -83,6 +83,26 @@ Screens the prototype doesn't have get a small prototype and approval before the
 - After following a link or opening a search result, the cursor is at the first character of the note.
 - Right-clicking a tab opens a menu to split the view, close tabs and delete the note. Ctrl+Shift+D deletes the open note, or what the keyboard is on in the sidebar. Blocks can't press it. The tab closes, and Undo opens it again.
 
+## Decided for the bookshelf (2026-12-30)
+
+- The Library has a third view, a pixel art bookcase. It shows only PDFs. Everything else stays in Cards and List, and EPUB may come later.
+- Spines get their colors from the cover. Clicking a book shows the cover, with buttons to read it and to see its details.
+- Books are sorted by topic, author or progress, or stand where the user puts them (My order). Cards and List are sorted the same way, wherever it was chosen. Two orders exist only there: none, and by type.
+- Ctrl+click and Shift+click select books, which then move together. The selection is the same in every view. Selected items can get a topic or go to the trash together, also with a right click.
+- Topics are found by typing, because there can be many. The Library shows the 8 largest as buttons, and the others behind More….
+- Pets sleep at night, from 20:30 to 5:30 by the computer's clock. If they don't roam, they stay where the user put them, also after a restart. A lamp in the hand is off.
+- While a book is in the hand its topic label is hidden. It shows once the book is placed.
+- Decorations: a bust of David, a plant, a lamp and an hourglass. Pets: a cat, a corgi and a duck. Lamps give light in dark mode.
+- A PDF opens at the page where the user stopped. Opening one from a link in a note goes to the linked page and doesn't change that place.
+
+## Decided for tabs and to-dos (2026-12-31)
+
+- Pinned tabs come first and keep their names. A pinned tab stays on its note: links from it open in another tab, and closing it takes unpinning first.
+- A group has a name, one of eight colors and a line under its tabs. A click on the name folds it. Holding a tab over another one starts a group.
+- Pins and groups belong to one side of a split view and come back after a restart.
+- Ctrl+click and Shift+click select tabs, which can then be moved, grouped, pinned or closed together.
+- To-dos are dragged by their grip, within a list or to another one. Alt with an arrow key moves them with the keyboard, within their list.
+
 ## Accessibility
 
 `tests/e2e/access.test.ts` checks every screen in light and dark with axe, and goes through the window with Tab. Not tried yet: listening to it with a screen reader.

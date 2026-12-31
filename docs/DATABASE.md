@@ -7,10 +7,10 @@ The core is in `crates/quasar-core` since Phase 1.
 | Notes, cards, questions, interactive blocks | Markdown in the vault | The truth |
 | PDFs, recordings, images | `Library/` in the vault | The truth |
 | Pictures in notes | `Attachments/` in the vault | The truth |
-| Review history, test results, dashboard, what interactive blocks saved, Library details | `user.db` in app data, one per vault | **Real data** |
+| Review history, test results, dashboard, what interactive blocks saved, Library details, the bookshelf, where PDFs were left | `user.db` in app data, one per vault | **Real data** |
 | Search, links, tags, cards, Library covers | `index.db` and cache | Rebuilt |
 | Order of notes and folders | `.quasar/order.json` in the vault | Sorted by name |
-| Open tabs, closed folders | `session.json` in app data | The dashboard |
+| Open tabs, pinned tabs, tab groups, closed folders | `session.json` in app data | The dashboard |
 | Interactive blocks that may run by themselves | `blocks.json` in app data | Each asks once more |
 | Theme, name, recent vaults | `settings.json` in app config | Defaults |
 
@@ -51,6 +51,8 @@ app config/                settings.json
 - A removed item keeps its row and its file waits in the trash. Restoring brings back both. Emptying the trash deletes both.
 - A recording is written to its file every second. After a crash it turns up as an item.
 - The dashboard is one row with its blocks as JSON, typed in `dashboard.rs`. No row means the user never changed it, so an emptied dashboard stays empty. A dashboard that can't be read is reported and never saved over. `width` and `height` are only there for blocks whose sides were dragged; `size` is always there, for versions that don't know them.
+- The bookshelf is one row too, typed in `bookshelf.rs`. No row means the user never changed it. It holds what stands on each shelf, the order, the user's own arrangement while another order is chosen, the decorations and the pets. A narrower tab moves books to other shelves on screen only; the row changes when the user changes something.
+- `reading` has the length of each PDF and the page the user stopped at. It has no foreign key, because changing a Library item replaces its row. Emptying the trash deletes its rows with the items.
 - Star positions aren't stored. The layout gives the same notes the same sky each time.
 - The index also keeps links that lead outside the notes (`outside`). "Linked from" on a Library item comes from there. A link whose file was moved within `Library/` is matched by file name if only one item has that name.
 - Raise `VERSION` in `index/mod.rs` when the index or what goes into it changes. Old indexes are then rebuilt.

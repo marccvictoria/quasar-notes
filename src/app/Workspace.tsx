@@ -1,6 +1,7 @@
 import { AnimatePresence } from 'motion/react';
 import { type CSSProperties, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { type BlockPlace, BlockTab } from '../features/blocks/BlockTab';
+import { useBookshelf } from '../features/bookshelf/useBookshelf';
 import { Places } from '../features/constellation/layout';
 import { Dashboard } from '../features/dashboard/Dashboard';
 import { useBoard } from '../features/dashboard/useBoard';
@@ -28,7 +29,7 @@ import { Trash } from '../features/trash/Trash';
 import { ATOMIC, ATTACHMENTS, follow, hiddenFolders, within } from '../features/vault/model';
 import { StageContext, stageColorsOf } from '../features/vault/stages';
 import { useVault } from '../features/vault/useVault';
-import { type Item, type Preferences, type Reviews, type Split, saveSession, type VaultView } from '../ipc';
+import { type Item, type Preferences, type Reviews, type Session, saveSession, type VaultView } from '../ipc';
 import { count } from '../lib/words';
 import { isTyping } from '../ui/hooks';
 import { Icon } from '../ui/Icon';
@@ -46,7 +47,7 @@ import {
   withKeys,
 } from './shortcuts';
 import { TabStrip } from './TabStrip';
-import { rememberedAs, type Side, type Tab, useTabs, type View, viewOf } from './useTabs';
+import { groupingOf, rememberedAs, type Side, type Tab, useTabs, type View, viewOf } from './useTabs';
 
 const SAVE_SESSION_AFTER_MS = 400;
 /** A new vault with more notes than this starts with its folders closed. */
@@ -97,7 +98,15 @@ export function Workspace({ first, preferences, set, theme, home, onSwitchVault 
   const [shown, setShown] = useState<{ id: string; spot: Spot | null } | null>(null);
   const [beside, setBeside] = useState(false);
   const library = useLibrary(store, beside || tabs.tabs.some(tab => ['library', 'note'].includes(viewOf(tab).at)));
-  const { leave, dialog } = useLeaving(drafts, board.flush, library.flush);
+  const bookshelf = useBookshelf(store.say);
+  // Both belong to the Library for someone who is asked about unsaved changes.
+  const { flush: flushItems } = library;
+  const { flush: flushShelf } = bookshelf;
+  const flushLibrary = useCallback(
+    async () => (await Promise.all([flushItems(), flushShelf()])).every(Boolean),
+    [flushItems, flushShelf],
+  );
+  const { leave, dialog } = useLeaving(drafts, board.flush, flushLibrary);
   const [docked, setDocked] = useState(true);
   // One overlay at a time. Opening one while another is up lets the first leave before the next arrives.
   const [overlay, setOverlay] = useState<'palette' | 'review' | 'settings' | 'item' | 'transfer' | null>(null);
@@ -171,8 +180,15 @@ export function Workspace({ first, preferences, set, theme, home, onSwitchVault 
     };
     const front = tabs.tabs.find(tab => tab.id === tabs.active);
     const again = front && shows(front, items) ? viewOf(front) : null;
-    const gone = (await store.remove(items, () => again && openOnce(again))) ?? [];
+    const gone = (await store.remove(items, () => front && again && tabs.reopenOr(front.id, again))) ?? [];
     for (const tab of latestTabs.current) if (shows(tab, gone)) closeTab(tab.id);
+  };
+  const { closeAll, reopenAll } = tabs;
+  /** Closes a tab the user asked to close. Quasar itself also closes pinned ones, when their note is gone. */
+  const closeByHand = (id: number) => {
+    if (latestTabs.current.some(tab => tab.id === id && tab.pinned))
+      store.say('Pinned tabs stay open. Right-click it to unpin it.');
+    else closeTab(id);
   };
   const setAtomic = (atomic: boolean) => {
     set({ atomic });
@@ -194,12 +210,14 @@ export function Workspace({ first, preferences, set, theme, home, onSwitchVault 
       0,
       tabs.tabs.findIndex(t => t.id === id),
     );
-  useSession(
-    tabs.tabs.map(viewOf),
-    placeOf(tabs.active),
+  useSession({
+    // The trash isn't a place to start the day in, so it comes back as a dashboard. A block comes back as its note.
+    tabs: tabs.tabs.map(tab => rememberedAs(viewOf(tab))),
+    active: placeOf(tabs.active),
     closed,
-    isSplit ? { left: tabs.tabs.filter(t => !t.side).length, beside: placeOf(tabs.beside), share } : null,
-  );
+    split: isSplit ? { left: tabs.tabs.filter(t => !t.side).length, beside: placeOf(tabs.beside), share } : null,
+    ...groupingOf(tabs.tabs, tabs.groups),
+  });
 
   const sidebar = useRef<TreeCommands>(null);
   const panes = useRef<HTMLElement>(null);
@@ -269,7 +287,7 @@ export function Workspace({ first, preferences, set, theme, home, onSwitchVault 
       back: moving(() => step(-1)),
       forward: moving(() => step(1)),
       newTab: () => open(),
-      closeTab: moving(() => closeTab(tabs.active)),
+      closeTab: moving(() => closeByHand(tabs.active)),
       reopenTab: moving(reopen),
       nextTab: moving(() => tabs.cycle(1)),
       previousTab: moving(() => tabs.cycle(-1)),
@@ -307,15 +325,21 @@ export function Workspace({ first, preferences, set, theme, home, onSwitchVault 
         vault={vault}
         label={isSplit ? `Open tabs on the ${side ? 'right' : 'left'}` : 'Open tabs'}
         tabs={mine}
+        groups={tabs.groups.filter(group => mine.some(tab => tab.group === group.id))}
         active={front}
         focused={focused || !isSplit}
         onActivate={tabs.activate}
-        onClose={closeTab}
+        onClose={closeByHand}
+        onCloseAll={(ids, text) => {
+          closeAll(ids);
+          store.say(text, async () => reopenAll(ids, front));
+        }}
+        onNewIn={tabs.openIn}
         onNew={() => {
           tabs.activate(front);
           open();
         }}
-        onReorder={list => tabs.reorder(side, list)}
+        onArrange={tabs.arrange}
         sideAt={sideAt(side)}
         onAim={setAim}
         onDrop={tabs.moveTo}
@@ -366,7 +390,7 @@ export function Workspace({ first, preferences, set, theme, home, onSwitchVault 
                     className="tool"
                     aria-label="Back"
                     title={withKeys('Back', shortcuts.back)}
-                    disabled={current.i === 0}
+                    disabled={current.pinned || current.i === 0}
                     onClick={() => step(-1)}
                   >
                     <Icon name="back" />
@@ -376,7 +400,7 @@ export function Workspace({ first, preferences, set, theme, home, onSwitchVault 
                     className="tool"
                     aria-label="Forward"
                     title={withKeys('Forward', shortcuts.forward)}
-                    disabled={current.i === current.stack.length - 1}
+                    disabled={current.pinned || current.i === current.stack.length - 1}
                     onClick={() => step(1)}
                   >
                     <Icon name="forward" />
@@ -401,7 +425,7 @@ export function Workspace({ first, preferences, set, theme, home, onSwitchVault 
                 <main className="panes" ref={panes} data-split={isSplit || undefined}>
                   {shower > 0 && <Meteors key={shower} onEnd={() => setShower(0)} />}
                   {/* Every tab stays mounted, so its scroll position survives switching. */}
-                  {tabs.tabs.map(tab => {
+                  {panesOf(tabs.tabs).map(tab => {
                     const view = viewOf(tab);
                     const focused = tab.id === tabs.active;
                     const active = focused || tab.id === tabs.beside;
@@ -447,6 +471,11 @@ export function Workspace({ first, preferences, set, theme, home, onSwitchVault 
                             {view.at === 'library' && (
                               <LibraryView
                                 library={library}
+                                bookshelf={bookshelf}
+                                revision={vault.revision}
+                                say={store.say}
+                                active={active}
+                                dark={theme === 'dark'}
                                 tab={tab.id}
                                 preferences={preferences}
                                 set={set}
@@ -561,8 +590,10 @@ export function Workspace({ first, preferences, set, theme, home, onSwitchVault 
                   store={store}
                   home={home}
                   hidden={hiddenFolders(preferences)}
-                  flush={() => Promise.all([board.flush(), library.flush()])}
-                  reload={board.load}
+                  flush={() => Promise.all([board.flush(), flushLibrary()])}
+                  reload={async () => {
+                    await Promise.all([board.load(), bookshelf.load()]);
+                  }}
                   onBack={backToVault}
                   onClose={closeOverlay}
                 />
@@ -578,10 +609,12 @@ export function Workspace({ first, preferences, set, theme, home, onSwitchVault 
   );
 }
 
+/** In an order of their own: moving a tab in its strip would otherwise reload the blocks and videos in its pane. */
+const panesOf = (tabs: Tab[]) => tabs.toSorted((a, b) => a.side - b.side || a.id - b.id);
+
 /** Remembers open tabs and closed folders for the next launch. */
-function useSession(views: View[], active: number, closed: string[], split: Split | null) {
-  // The trash isn't a place to start the day in, so it comes back as a dashboard. A block comes back as its note.
-  const session = JSON.stringify({ tabs: views.map(rememberedAs), active, closed, split });
+function useSession(now: Session) {
+  const session = JSON.stringify(now);
   useEffect(() => {
     const timer = setTimeout(() => {
       // Losing this is harmless, and Rust logs why it failed.

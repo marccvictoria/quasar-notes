@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
-import { lightAt, times, useLight } from './daylight';
+import { isNight, lightAt, times, useLight } from './daylight';
 
 afterEach(() => void vi.useRealTimers());
 
@@ -56,4 +56,8 @@ test('follows the clock, unless a time was chosen', () => {
   act(() => void vi.advanceTimersByTime(3 * 60 * 60_000));
   expect(clock.result.current).toEqual(lightAt(19));
   expect(chosen.result.current).toEqual(lightAt(8));
+});
+
+test('night is from half past eight to half past five', () => {
+  expect([20.4, 20.5, 23.9, 0, 5.4, 6, 12].map(isNight)).toEqual([false, true, true, true, true, false, false]);
 });

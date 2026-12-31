@@ -14,14 +14,19 @@ export function useListKeys(count: number, onPick: (i: number) => void, onClose:
   const [index, setIndex] = useState(0);
   const at = Math.min(index, Math.max(0, count - 1));
   const id = useId();
+  const go = (to: number) => {
+    setIndex(to);
+    // Only for the keys: under the pointer, the list would run away.
+    document.getElementById(`${id}-${to}`)?.scrollIntoView?.({ block: 'nearest' });
+  };
   const onKeyDown = (e: ReactKeyboardEvent) => {
     if (e.nativeEvent.isComposing) return;
     if (e.key === 'ArrowDown') {
       e.preventDefault();
-      setIndex(Math.min(count - 1, at + 1));
+      go(Math.min(count - 1, at + 1));
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
-      setIndex(Math.max(0, at - 1));
+      go(Math.max(0, at - 1));
     } else if (e.key === 'Enter' && count) {
       e.preventDefault();
       onPick(at);

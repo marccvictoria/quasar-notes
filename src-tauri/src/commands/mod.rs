@@ -7,6 +7,7 @@
 pub mod app;
 pub mod attachments;
 pub mod blocks;
+pub mod bookshelf;
 pub mod dashboard;
 #[cfg(feature = "e2e")]
 pub mod e2e;

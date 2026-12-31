@@ -149,7 +149,8 @@ export async function openApp(given?: string) {
       await call('POST', `${at}/frame`, { id: { [ELEMENT]: element[ELEMENT] } });
     },
     /** Real mouse input. Points are in page pixels. `button` 0 is left, 1 middle, 2 right. */
-    async mouse(path: Point[], button = 0) {
+    /** `held` runs before the button is let go. */
+    async mouse(path: Point[], button = 0, held?: () => Promise<unknown>) {
       const [from, ...rest] = path;
       if (!from) return;
       const move = (p: Point, duration: number) => ({
@@ -158,21 +159,23 @@ export async function openApp(given?: string) {
         x: Math.round(p.x),
         y: Math.round(p.y),
       });
-      await call('POST', `${at}/actions`, {
-        actions: [
-          {
-            type: 'pointer',
-            id: 'mouse',
-            parameters: { pointerType: 'mouse' },
-            actions: [
-              move(from, 0),
-              { type: 'pointerDown', button },
-              ...rest.flatMap(p => [move(p, 60), { type: 'pause', duration: 40 }]),
-              { type: 'pointerUp', button },
-            ],
-          },
-        ],
-      });
+      const act = (...actions: unknown[]) =>
+        call('POST', `${at}/actions`, {
+          actions: [{ type: 'pointer', id: 'mouse', parameters: { pointerType: 'mouse' }, actions }],
+        });
+      const drag = [
+        move(from, 0),
+        { type: 'pointerDown', button },
+        ...rest.flatMap(p => [move(p, 60), { type: 'pause', duration: 40 }]),
+      ];
+      const up = { type: 'pointerUp', button };
+      if (!held) return void (await act(...drag, up));
+      await act(...drag);
+      try {
+        await held();
+      } finally {
+        await act(up);
+      }
     },
     /** Real key presses. Modifiers are held while the last key is pressed. */
     async keys(...keys: string[]) {
