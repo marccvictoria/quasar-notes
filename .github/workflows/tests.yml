@@ -4,10 +4,10 @@ name: Tests
 on:
   push:
     branches: [main]
-    paths-ignore: ['docs/**', '*.md', LICENSE]
+    paths-ignore: ["docs/**", "*.md", LICENSE]
   pull_request:
   schedule:
-    - cron: '23 4 * * 1'
+    - cron: "23 4 * * 1"
   workflow_dispatch:
     inputs:
       installer:
@@ -35,7 +35,7 @@ jobs:
       quick: ${{ steps.plan.outputs.quick }}
       window: ${{ steps.plan.outputs.window }}
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false, fetch-depth: 100 }
       - id: plan
         env:
@@ -56,16 +56,16 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
-      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: 22, cache: npm }
       - name: Install what the window needs
         run: |
           sudo apt-get -qq update
           sudo apt-get -qq install -y --no-install-recommends libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libssl-dev libxdo-dev 
       - run: rustup toolchain install 1.97.1 --profile minimal --component clippy,rustfmt && rustup default 1.97.1
-      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: cache
         with:
           path: |
@@ -74,6 +74,10 @@ jobs:
           key: quick-linux-${{ hashFiles('Cargo.lock') }}
       - run: npm ci --no-audit --no-fund
       - run: npm run lint
+      - name: Look for names that are the same on Windows
+        run: |
+          same=$(git ls-files | sed -E 's/\.[a-z]+$//' | sort -u | sort -f | uniq -Di)
+          [ -z "$same" ] || { echo "$same"; exit 1; }
       - run: npm run build && npm run notices
       - run: npm test
         if: ${{ !cancelled() }}
@@ -86,7 +90,7 @@ jobs:
       - name: See that the generated types are committed
         run: git diff --exit-code src/ipc/generated
       # Also after a failure, or every try would build everything again.
-      - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         if: ${{ !cancelled() && steps.cache.outputs.cache-hit != 'true' }}
         with:
           path: |
@@ -103,12 +107,12 @@ jobs:
     steps:
       # The sample notes must arrive byte for byte.
       - run: git config --global core.autocrlf false
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
-      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: 22, cache: npm }
       - run: rustup toolchain install 1.97.1 --profile minimal --component clippy,rustfmt && rustup default 1.97.1
-      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: cache
         with:
           path: |
@@ -123,7 +127,7 @@ jobs:
       - run: cargo test --workspace --locked --no-fail-fast
         if: ${{ !cancelled() }}
       # Also after a failure, or every try would build everything again.
-      - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         if: ${{ !cancelled() && steps.cache.outputs.cache-hit != 'true' }}
         with:
           path: |
@@ -142,9 +146,9 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
-      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: 22, cache: npm }
       - name: Install what the window needs
         run: |
@@ -153,7 +157,7 @@ jobs:
       # The web view shuts its pages in with these, and Ubuntu only allows that to programs it knows.
       - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - run: rustup toolchain install 1.97.1 --profile minimal --component clippy,rustfmt && rustup default 1.97.1
-      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: cache
         with:
           path: |
@@ -166,7 +170,7 @@ jobs:
       - run: npx tauri build --debug --no-bundle --features e2e
         env: { CARGO_TARGET_DIR: "${{ github.workspace }}/target/e2e" }
       # Also after a failure, or every try would build everything again.
-      - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         if: ${{ !cancelled() && steps.cache.outputs.cache-hit != 'true' }}
         with:
           path: |
@@ -174,7 +178,16 @@ jobs:
             ~/.cargo/bin/tauri-driver
             target/e2e
           key: window-linux-${{ hashFiles('Cargo.lock') }}
+      - run: mkdir pictures
       - run: dbus-run-session -- npm run test:e2e:run -- --shard=${{ matrix.part }}/3
+        env: { QUASAR_SHOTS: "${{ github.workspace }}/pictures" }
+      - name: Keep pictures of what went wrong
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pictures-linux-${{ matrix.part }}
+          path: pictures
+          retention-days: 7
 
   windows-window:
     name: window, Windows ${{ matrix.part }} of 3
@@ -189,12 +202,12 @@ jobs:
     steps:
       # The sample notes must arrive byte for byte.
       - run: git config --global core.autocrlf false
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
-      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: 22, cache: npm }
       - run: rustup toolchain install 1.97.1 --profile minimal --component clippy,rustfmt && rustup default 1.97.1
-      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: cache
         with:
           path: |
@@ -205,7 +218,7 @@ jobs:
       - run: npx tauri build --debug --no-bundle --features e2e
         env: { CARGO_TARGET_DIR: "${{ github.workspace }}/target/e2e" }
       # Also after a failure, or every try would build everything again.
-      - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         if: ${{ !cancelled() && steps.cache.outputs.cache-hit != 'true' }}
         with:
           path: |
@@ -226,8 +239,17 @@ jobs:
           Set-DisplayResolution -Width 1920 -Height 1080 -Force
           Start-Sleep 2
           Get-DisplayResolution
+      - run: mkdir pictures
       # The sample script only runs on Linux.
       - run: npx vitest run --project e2e --exclude '**/sample.test.ts' --shard=${{ matrix.part }}/3
+        env: { QUASAR_SHOTS: "${{ github.workspace }}/pictures" }
+      - name: Keep pictures of what went wrong
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pictures-windows-${{ matrix.part }}
+          path: pictures
+          retention-days: 7
 
   installer:
     name: Windows installer
@@ -238,9 +260,9 @@ jobs:
     steps:
       # The sample notes must arrive byte for byte.
       - run: git config --global core.autocrlf false
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
-      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: 22, cache: npm }
       - run: rustup toolchain install 1.97.1 --profile minimal --component clippy,rustfmt && rustup default 1.97.1
       - run: npm ci --no-audit --no-fund
@@ -255,7 +277,7 @@ jobs:
           if ($app.HasExited) { throw "Quasar closed with code $($app.ExitCode)" }
           Stop-Process $app
           Get-FileHash $setup | Format-List
-      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Unreleased test build for Windows
           path: target/release/bundle/nsis/*-setup.exe
