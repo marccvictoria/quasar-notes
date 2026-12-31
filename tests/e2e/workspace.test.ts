@@ -37,7 +37,7 @@ const spot = (selector: string, text?: string) =>
       `const found = [...document.querySelectorAll(args[0])].find(el => args[1] == null || el.textContent.trim() === args[1]);
        if (!found) return null;
        found.scrollIntoView({ block: 'nearest' });
-       const box = found.getBoundingClientRect();
+       const box = await still(found);
        return box.width ? { x: box.x + box.width / 2, y: box.y + box.height / 2 } : null;`,
       selector,
       text ?? null,
@@ -289,6 +289,7 @@ test('tabs, settings and closed folders survive a restart', async () => {
   await click('.me');
   await sleep(400);
   await click('.segmented button', 'Dark');
+  await until('the dark theme', () => app.run(`return document.documentElement.dataset.theme === 'dark'`));
   await sleep(900);
   await app.close();
   app = await openApp(home);

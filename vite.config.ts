@@ -61,6 +61,8 @@ export default defineConfig({
           environment: 'jsdom',
           include: ['src/**/*.test.{ts,tsx}', 'sandbox/**/*.test.ts'],
           setupFiles: ['tests/setup.ts'],
+          // GitHub's computers stop for seconds now and then.
+          testTimeout: process.env.CI ? 30_000 : 5_000,
         },
       },
       {

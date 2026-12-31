@@ -53,6 +53,20 @@ async function call<T>(method: 'GET' | 'POST' | 'DELETE', path: string, body?: u
   return value;
 }
 
+/**
+ * For scripts in the page: where something is, once it stands still on the screen. Until then it has
+ * no width. On a slow computer a click can otherwise land where a button was a moment ago.
+ */
+const STILL = `const still = async el => {
+  const from = el.getBoundingClientRect();
+  await new Promise(done => setTimeout(done, 50));
+  const to = el.getBoundingClientRect();
+  const [x, y] = [to.x + to.width / 2, to.y + to.height / 2];
+  // Pets walk slowly enough to be clicked.
+  const moved = Math.max(Math.abs(to.x - from.x), Math.abs(to.y - from.y), Math.abs(to.height - from.height));
+  return moved < 3 && x >= 0 && y >= 0 && x < innerWidth && y < innerHeight ? to : new DOMRect();
+};`;
+
 const ended = (program: ChildProcess) =>
   new Promise<void>(done => {
     if (program.exitCode !== null || program.signalCode !== null) done();
@@ -134,10 +148,11 @@ export async function openApp(given?: string) {
   await call('POST', `${at}/timeouts`, { script: 30_000 });
 
   return {
-    /** Runs an async function body in the current frame and returns its result. */
+    /** Runs an async function body in the current frame and returns its result. It can use `still`. */
     run: <T>(body: string, ...args: unknown[]) =>
       call<T>('POST', `${at}/execute/async`, {
         script: `const done = arguments[arguments.length - 1], args = [...arguments].slice(0, -1);
+          ${STILL}
           (async () => { ${body} })().then(done, e => done('threw ' + e));`,
         args,
       }),

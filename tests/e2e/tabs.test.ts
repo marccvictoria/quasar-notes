@@ -41,7 +41,7 @@ const spot = (selector: string, words?: string) =>
     app.run<Point | null>(
       `const found = [...document.querySelectorAll(args[0])].find(el => args[1] == null || el.textContent.trim() === args[1]);
        if (!found) return null;
-       const box = found.getBoundingClientRect();
+       const box = await still(found);
        return box.width ? { x: box.x + box.width / 2, y: box.y + box.height / 2 } : null;`,
       selector,
       words ?? null,

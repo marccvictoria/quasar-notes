@@ -43,7 +43,7 @@ const spot = (selector: string, text?: string) =>
       `const found = [...document.querySelectorAll(args[0])].find(el => !el.closest('[inert]') && (args[1] == null || el.textContent.trim() === args[1]));
        if (!found) return null;
        found.scrollIntoView({ block: 'nearest' });
-       const box = found.getBoundingClientRect();
+       const box = await still(found);
        return box.width ? { x: box.x + box.width / 2, y: box.y + box.height / 2 } : null;`,
       selector,
       text ?? null,
