@@ -2936,7 +2936,7 @@ dependencies = [
 
 [[package]]
 name = "quasar"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "dunce",
  "getrandom 0.4.4",
@@ -2960,7 +2960,7 @@ dependencies = [
 
 [[package]]
 name = "quasar-core"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "fsrs",
  "getrandom 0.4.4",
