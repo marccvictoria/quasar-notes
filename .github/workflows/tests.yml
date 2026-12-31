@@ -1,0 +1,263 @@
+# Tests Quasar. Quick checks run after every push that changes the app. The tests in the real window
+# also run on pull requests, once a week if something changed, and when started by hand. Nothing is published.
+name: Tests
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['docs/**', '*.md', LICENSE]
+  pull_request:
+  schedule:
+    - cron: '23 4 * * 1'
+  workflow_dispatch:
+    inputs:
+      installer:
+        description: Also build the Windows installer
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: tests-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+defaults:
+  run:
+    shell: bash
+env:
+  # Smaller builds, so that they fit in the space GitHub keeps between runs.
+  CARGO_INCREMENTAL: 0
+  CARGO_PROFILE_DEV_DEBUG: 0
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      quick: ${{ steps.plan.outputs.quick }}
+      window: ${{ steps.plan.outputs.window }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with: { persist-credentials: false, fetch-depth: 100 }
+      - id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          quick=true window=true
+          case $EVENT in
+            push) window=false ;;
+            schedule) [ -n "$(git log -1 --since='8 days ago' --format=%h)" ] || quick=false window=false ;;
+          esac
+          echo "quick=$quick" >> "$GITHUB_OUTPUT"
+          echo "window=$window" >> "$GITHUB_OUTPUT"
+
+  quick:
+    name: quick checks
+    needs: plan
+    if: needs.plan.outputs.quick == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with: { node-version: 22, cache: npm }
+      - name: Install what the window needs
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get -qq install -y --no-install-recommends libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libssl-dev libxdo-dev 
+      - run: rustup toolchain install 1.97.1 --profile minimal --component clippy,rustfmt && rustup default 1.97.1
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        id: cache
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: quick-linux-${{ hashFiles('Cargo.lock') }}
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - run: npm run build && npm run notices
+      - run: npm test
+        if: ${{ !cancelled() }}
+      - run: cargo fmt --all --check
+        if: ${{ !cancelled() }}
+      - run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+        if: ${{ !cancelled() }}
+      - run: cargo test --workspace --locked --no-fail-fast
+        if: ${{ !cancelled() }}
+      - name: See that the generated types are committed
+        run: git diff --exit-code src/ipc/generated
+      # Also after a failure, or every try would build everything again.
+      - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        if: ${{ !cancelled() && steps.cache.outputs.cache-hit != 'true' }}
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: quick-linux-${{ hashFiles('Cargo.lock') }}
+
+  windows-checks:
+    name: checks, Windows
+    needs: plan
+    if: needs.plan.outputs.window == 'true'
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      # The sample notes must arrive byte for byte.
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with: { node-version: 22, cache: npm }
+      - run: rustup toolchain install 1.97.1 --profile minimal --component clippy,rustfmt && rustup default 1.97.1
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        id: cache
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: checks-windows-${{ hashFiles('Cargo.lock') }}
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build && npm run notices
+      - run: npm test
+      - run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+        if: ${{ !cancelled() }}
+      - run: cargo test --workspace --locked --no-fail-fast
+        if: ${{ !cancelled() }}
+      # Also after a failure, or every try would build everything again.
+      - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        if: ${{ !cancelled() && steps.cache.outputs.cache-hit != 'true' }}
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: checks-windows-${{ hashFiles('Cargo.lock') }}
+
+  linux-window:
+    name: window, Linux ${{ matrix.part }} of 3
+    needs: plan
+    if: needs.plan.outputs.window == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with: { node-version: 22, cache: npm }
+      - name: Install what the window needs
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get -qq install -y --no-install-recommends libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libssl-dev libxdo-dev webkit2gtk-driver xvfb xauth dbus-x11 gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-libav
+      # The web view shuts its pages in with these, and Ubuntu only allows that to programs it knows.
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - run: rustup toolchain install 1.97.1 --profile minimal --component clippy,rustfmt && rustup default 1.97.1
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        id: cache
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/bin/tauri-driver
+            target/e2e
+          key: window-linux-${{ hashFiles('Cargo.lock') }}
+      - run: npm ci --no-audit --no-fund
+      - run: command -v tauri-driver || cargo install tauri-driver --version 2.2.0 --locked
+      - run: npx tauri build --debug --no-bundle --features e2e
+        env: { CARGO_TARGET_DIR: "${{ github.workspace }}/target/e2e" }
+      # Also after a failure, or every try would build everything again.
+      - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        if: ${{ !cancelled() && steps.cache.outputs.cache-hit != 'true' }}
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/bin/tauri-driver
+            target/e2e
+          key: window-linux-${{ hashFiles('Cargo.lock') }}
+      - run: dbus-run-session -- npm run test:e2e:run -- --shard=${{ matrix.part }}/3
+
+  windows-window:
+    name: window, Windows ${{ matrix.part }} of 3
+    needs: plan
+    if: needs.plan.outputs.window == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      # The sample notes must arrive byte for byte.
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with: { node-version: 22, cache: npm }
+      - run: rustup toolchain install 1.97.1 --profile minimal --component clippy,rustfmt && rustup default 1.97.1
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        id: cache
+        with:
+          path: |
+            ~/.cargo/registry
+            target/e2e
+          key: window-windows-${{ hashFiles('Cargo.lock') }}
+      - run: npm ci --no-audit --no-fund
+      - run: npx tauri build --debug --no-bundle --features e2e
+        env: { CARGO_TARGET_DIR: "${{ github.workspace }}/target/e2e" }
+      # Also after a failure, or every try would build everything again.
+      - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        if: ${{ !cancelled() && steps.cache.outputs.cache-hit != 'true' }}
+        with:
+          path: |
+            ~/.cargo/registry
+            target/e2e
+          key: window-windows-${{ hashFiles('Cargo.lock') }}
+      - name: Get the driver for the Edge that shows the window
+        run: |
+          edge=$(ls -d "/c/Program Files (x86)/Microsoft/EdgeWebView/Application/"[0-9]*/ | sort -V | tail -1)
+          version=$(basename "$edge")
+          curl -sSf -o driver.zip "https://msedgedriver.microsoft.com/$version/edgedriver_win64.zip"
+          mkdir driver && (cd driver && 7z x -y ../driver.zip > /dev/null)
+          ./driver/msedgedriver.exe --version
+          cygpath -w "$PWD/driver" >> "$GITHUB_PATH"
+      # Quasar's window is larger than the usual screen here, and the mouse can't leave the screen.
+      - shell: pwsh
+        run: |
+          Set-DisplayResolution -Width 1920 -Height 1080 -Force
+          Start-Sleep 2
+          Get-DisplayResolution
+      # The sample script only runs on Linux.
+      - run: npx vitest run --project e2e --exclude '**/sample.test.ts' --shard=${{ matrix.part }}/3
+
+  installer:
+    name: Windows installer
+    needs: [quick, windows-checks, linux-window, windows-window]
+    if: github.event_name == 'workflow_dispatch' && inputs.installer
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      # The sample notes must arrive byte for byte.
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with: { node-version: 22, cache: npm }
+      - run: rustup toolchain install 1.97.1 --profile minimal --component clippy,rustfmt && rustup default 1.97.1
+      - run: npm ci --no-audit --no-fund
+      - run: npx tauri build
+      - name: Install it, start it and see that it stays open
+        shell: pwsh
+        run: |
+          $setup = Get-Item target/release/bundle/nsis/*-setup.exe
+          Start-Process $setup -ArgumentList '/S' -Wait
+          $app = Start-Process "$env:LOCALAPPDATA/Quasar/quasar.exe" -PassThru
+          Start-Sleep 15
+          if ($app.HasExited) { throw "Quasar closed with code $($app.ExitCode)" }
+          Stop-Process $app
+          Get-FileHash $setup | Format-List
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        with:
+          name: Unreleased test build for Windows
+          path: target/release/bundle/nsis/*-setup.exe
+          if-no-files-found: error
+          retention-days: 7
