@@ -1,4 +1,5 @@
-import { type RefObject, useEffect } from 'react';
+import { type RefObject, useLayoutEffect } from 'react';
+import { NEARLY_PX } from './reading';
 
 /** Where a page stops when it was asked for: below the toolbar. Same as `scroll-padding-top`. */
 const LINE_PX = 60;
@@ -8,7 +9,8 @@ const LINE_PX = 60;
  * dragged. A pixel per page is enough to lose it in a long book, and WebKit doesn't do this itself.
  */
 export function useKeptPlace(pages: RefObject<HTMLElement | null>, doc: unknown) {
-  useEffect(() => {
+  // In the same step as `useReadingPlace`: the pane may grow before a plain effect runs.
+  useLayoutEffect(() => {
     const scroller = pages.current;
     const sheets = [...(scroller?.querySelectorAll<HTMLElement>('[data-page]') ?? [])];
     const content = sheets[0]?.parentElement;
@@ -27,8 +29,7 @@ export function useKeptPlace(pages: RefObject<HTMLElement | null>, doc: unknown)
       while (from < to) {
         const middle = (from + to) >> 1;
         const sheet = sheets[middle];
-        // A page that stops at the line may be a pixel off.
-        if (sheet && below(sheet) <= 1) from = middle + 1;
+        if (sheet && below(sheet) <= NEARLY_PX) from = middle + 1;
         else to = middle;
       }
       const sheet = sheets[from - 1];

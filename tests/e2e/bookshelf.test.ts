@@ -191,7 +191,7 @@ test('goes on reading where the user stopped, and a link does not lose the place
     app.run<number>(
       `const top = document.querySelector('.refscroll').getBoundingClientRect().top;
        const pages = [...document.querySelectorAll('.pdf-page')];
-       return pages.findLastIndex(p => p.getBoundingClientRect().top <= top + 62) + 1;`,
+       return pages.findLastIndex(p => p.getBoundingClientRect().top <= top + 64) + 1;`,
     );
   await until('page 17', async () => (await page()) === 17);
   // It has to hold while the pane opens and pages take their real size.

@@ -65,6 +65,8 @@ export class ReadingPlaces {
 
 /** Below the toolbar, where a page stops when it was asked for. */
 const LINE_PX = 60;
+/** Rounding can leave a page a little below the line it was sent to. */
+export const NEARLY_PX = 4;
 const SETTLED_MS = 250;
 
 /**
@@ -92,7 +94,7 @@ export function useReadingPlace(
     let timer: ReturnType<typeof setTimeout> | undefined;
     const look = () => {
       timer = undefined;
-      const line = scroller.getBoundingClientRect().top + LINE_PX + 1;
+      const line = scroller.getBoundingClientRect().top + LINE_PX + NEARLY_PX;
       const atEnd = scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2;
       const at = sheets.findLastIndex(sheet => sheet.getBoundingClientRect().top <= line);
       places.to(id, atEnd ? count : Math.max(0, at) + 1, count);
