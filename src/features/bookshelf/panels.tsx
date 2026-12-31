@@ -5,7 +5,7 @@ import { Icon } from '../../ui/Icon';
 import { spring } from '../../ui/motion';
 import { Switch } from '../settings/controls';
 import type { Tray } from './Bookcase';
-import { Pixels } from './Pixels';
+import { Drawing } from './Drawing';
 import { coats, type Kind, kindName, kinds, petSheet } from './pets';
 import { thingKinds, thingSheet, things } from './things';
 
@@ -81,7 +81,7 @@ export function DecoratePanel({
               wasDragged.current = false;
             }}
           >
-            <Pixels sheet={thingSheet(kind, dark)} />
+            <Drawing sheet={thingSheet(kind, dark)} />
           </button>
         ))}
       </div>
@@ -93,7 +93,7 @@ const MOST_PETS = 6;
 const NAMES = ['Mochi', 'Biscuit', 'Pip', 'Miso', 'Poppy', 'Waffle', 'Bean', 'Noodle', 'Hazel', 'Tofu', 'Olive'];
 
 const Portrait = ({ kind, coat }: { kind: Kind; coat: number }) => (
-  <Pixels className="portrait" sheet={petSheet({ kind, coat }, { pose: 'sit', t: 0, eyes: 'open' })} />
+  <Drawing className="portrait" sheet={petSheet({ kind, coat }, { pose: 'sit', t: 0, eyes: 'open' })} />
 );
 
 export function PetsPanel({

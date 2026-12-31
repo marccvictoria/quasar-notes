@@ -436,7 +436,7 @@ test('a lamp lights its shelf in dark mode', async () => {
   await click('.settings [role=radio], .settings label', 'Dark');
   await app.keys('Escape');
   await sleep(700);
-  expect(await app.run(`return document.querySelectorAll('.lamplight').length`)).toBe(2);
+  expect(await app.run(`return document.querySelectorAll('.lamplight').length`)).toBe(1);
   await shoot('dark');
   // In the hand it is off. A pet that walks past would take the click.
   await app.run(`for (const pet of document.querySelectorAll('.pet')) pet.style.display = 'none'; return true;`);
@@ -447,7 +447,7 @@ test('a lamp lights its shelf in dark mode', async () => {
     await shoot('lamp-in-hand');
   });
   await app.run(`for (const pet of document.querySelectorAll('.pet')) pet.style.display = ''; return true;`);
-  await until('its light', () => app.run(`return document.querySelectorAll('.lamplight').length === 2`));
+  await until('its light', () => app.run(`return document.querySelectorAll('.lamplight').length === 1`));
   // One on top of the case, where the light has the page behind it.
   await click('.lib-tools .select', 'Decorate');
   await sleep(500);
@@ -455,7 +455,7 @@ test('a lamp lights its shelf in dark mode', async () => {
   // Its left edge is one color from top to bottom, though the case and its dusk begin behind it.
   expect(await column('.shelf-panel', 6, 20)).toHaveLength(1);
   await click('[aria-label="Add Table lamp"]');
-  await until('a second lamp', () => app.run(`return document.querySelectorAll('.lamplight').length === 4`));
+  await until('a second lamp', () => app.run(`return document.querySelectorAll('.lamplight').length === 2`));
   await app.keys('Escape');
   await app.mouse([{ x: 700, y: 120 }]);
   await sleep(500);

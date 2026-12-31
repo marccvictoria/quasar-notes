@@ -337,23 +337,22 @@ body:has(.in-hand) :is(button, div) {
 }
 
 /* Dark mode: the case dims a little, and lamps light their own shelf, with the books and pets on it. */
-.dusk {
-  position: absolute;
-  z-index: 4;
-  background: #bdb7d2;
-  mix-blend-mode: multiply;
-  pointer-events: none;
-}
+.dusk,
 .lamplight {
   position: absolute;
+  z-index: 4;
+  pointer-events: none;
+}
+.dusk {
+  background: rgb(6 2 28 / 27%);
+}
+.lamplight {
   left: 0;
   top: 0;
-  z-index: 5;
-  pointer-events: none;
-  mix-blend-mode: color-dodge;
 }
-.lamplight[data-kind="wash"] {
-  mix-blend-mode: plus-lighter;
+/* The lamp itself is brighter than its light. */
+.stand[data-lit] {
+  z-index: 5;
 }
 
 /* A book that was taken out */

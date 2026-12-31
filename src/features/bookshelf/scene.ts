@@ -124,19 +124,20 @@ export function drawCase(canvas: HTMLCanvasElement, place: Case, dark: boolean) 
 
 /** How far lamplight goes. */
 export const REACH = 74;
-// Brightening colors does little for dark wood, so a wash of warm light is added as well.
+// See-through colors, not blend modes: some web views on Linux drop those when anything moves,
+// and then the dusk hides the whole case. The board under the lamp catches the most light.
 const RINGS = {
-  glow: ['#1f1408', '#3b2911', '#573f1c', '#6f5226'],
-  wash: ['#0d0602', '#1d0f05', '#321b09', '#4a2b10'],
+  air: ['#ff7d3217', '#ff823a30', '#ff8c424d', '#ff964b69'],
+  board: ['#ff783a1c', '#ff7a3e40', '#ff804469', '#ff864a8c'],
 };
 /** Lamplight in four rings, each thinning into the next. */
-export function drawLight(canvas: HTMLCanvasElement, above: number, below: number, kind: keyof typeof RINGS) {
+export function drawLight(canvas: HTMLCanvasElement, above: number, below: number) {
   canvas.width = REACH * 2;
   canvas.height = above + below;
   const c = canvas.getContext('2d');
   if (!c) return;
-  const rings = RINGS[kind];
-  for (let y = 0; y < above + below; y++)
+  for (let y = 0; y < above + below; y++) {
+    const rings = y < above + below - BOARD ? RINGS.air : RINGS.board;
     for (let x = 0; x < REACH * 2; x++) {
       const near = (1 - Math.hypot(x - REACH + 0.5, (y - above) * 1.15) / REACH) * rings.length;
       if (near <= 0) continue;
@@ -145,4 +146,5 @@ export function drawLight(canvas: HTMLCanvasElement, above: number, below: numbe
       c.fillStyle = color;
       c.fillRect(x, y, 1, 1);
     }
+  }
 }

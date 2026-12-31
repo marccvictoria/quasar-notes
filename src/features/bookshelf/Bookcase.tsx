@@ -15,6 +15,7 @@ import type { From } from '../library/Card';
 import { BookCard } from './BookCard';
 import type { Book } from './books';
 import type { Look } from './covers';
+import { Drawing } from './Drawing';
 import {
   insert,
   type Layout,
@@ -27,7 +28,6 @@ import {
   spots,
   without,
 } from './layout';
-import { Pixels } from './Pixels';
 import { P, SHADOW, type Sheet } from './pixels';
 import { type Call, type Ground, Roam } from './Roam';
 import { BOARD, type Case, caseOf, drawCase, drawLight, HEAD, INNER, REACH, widthInside } from './scene';
@@ -338,6 +338,7 @@ export function Bookcase({
             picked={book && picked.size ? picked.has(spot.id) : undefined}
             out={open?.id === spot.id && book !== undefined}
             faint={book !== undefined && !matches(book)}
+            lit={dark && kind === 'lamp'}
             acts={latest}
           />
         );
@@ -378,7 +379,7 @@ export function Bookcase({
             return (
               sheet && (
                 <div key={id} style={{ left: x * P, bottom: -SHADOW * P }}>
-                  <Pixels sheet={sheet} shadow={SHADOW} />
+                  <Drawing sheet={sheet} shadow={SHADOW} />
                 </div>
               )
             );
@@ -433,6 +434,7 @@ const Stand = memo(function Stand({
   picked,
   out,
   faint,
+  lit,
   acts,
 }: {
   id: string;
@@ -448,6 +450,8 @@ const Stand = memo(function Stand({
   picked: boolean | undefined;
   out: boolean;
   faint: boolean;
+  /** A lamp that is on. */
+  lit: boolean;
   acts: RefObject<Acts>;
 }) {
   const isBook = title !== null;
@@ -459,6 +463,7 @@ const Stand = memo(function Stand({
       data-picked={picked || undefined}
       data-out={out || undefined}
       data-faint={faint || undefined}
+      data-lit={lit || undefined}
       style={{ transform: `translate(${x}px, ${y}px)` }}
     >
       <button
@@ -483,7 +488,7 @@ const Stand = memo(function Stand({
           acts.current.menu(id, { x: e.clientX || box.right, y: e.clientY || box.y + 12 });
         }}
       >
-        <Pixels sheet={sheet} />
+        <Drawing sheet={sheet} />
       </button>
       {isBook ? (
         <span className="spine-title" data-edge={edge} aria-hidden="true">
@@ -506,7 +511,7 @@ const Stand = memo(function Stand({
 
 function Plate({ name, most }: { name: string; most: number }) {
   const sheet = useMemo(() => plateOf(name, most), [name, most]);
-  return <Pixels sheet={sheet} />;
+  return <Drawing sheet={sheet} />;
 }
 
 /** Drawn pixels from the top of the lamp to its bulb. */
@@ -526,15 +531,13 @@ function LampLight({ spot, place }: { spot: Spot & { left: number; base: number 
     clipPath: `inset(0 ${right * P}px 0 ${left * P}px)`,
     transform: `translate(${(x - REACH) * P}px, ${(y - above) * P}px)`,
   };
-  return (['glow', 'wash'] as const).map(kind => (
+  return (
     <canvas
-      key={kind}
       ref={el => {
-        if (el) drawLight(el, above, below, kind);
+        if (el) drawLight(el, above, below);
       }}
       className="pixels lamplight"
-      data-kind={kind}
       style={style}
     />
-  ));
+  );
 }
