@@ -609,6 +609,8 @@ option {
 }
 .media.pdf img {
   width: 58%;
+  /* Until the picture is read. Then its own shape counts. */
+  aspect-ratio: auto 17 / 22;
   border-radius: 3px;
   background: #ffffff;
   box-shadow:
@@ -629,6 +631,12 @@ option {
   background: #ffffff;
   color: #1d1d1f;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+/* As large as the first page that takes its place, so that cards don't jump. */
+.media .page {
+  width: 58%;
+  height: auto;
+  aspect-ratio: 17 / 22;
 }
 .page b {
   margin-bottom: 3px;
