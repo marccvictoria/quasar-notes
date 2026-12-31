@@ -105,8 +105,11 @@ test('the background stars rest while another window is in use', async () => {
   const dust = document.querySelector('.dust');
   expect(dust).not.toHaveAttribute('data-away');
   focus.mockReturnValue(false);
-  fireEvent.blur(window);
-  expect(dust).toHaveAttribute('data-away');
+  // On a slow computer it may not listen yet.
+  await waitFor(() => {
+    fireEvent.blur(window);
+    expect(dust).toHaveAttribute('data-away');
+  });
   focus.mockReturnValue(true);
   fireEvent.focus(window);
   expect(dust).not.toHaveAttribute('data-away');

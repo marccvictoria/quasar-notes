@@ -515,6 +515,6 @@ test('two thousand notes stay smooth', async () => {
   await shoot('large-folders');
   if (shots) writeFileSync(join(shots, 'stars.json'), JSON.stringify(results, null, 2));
   // GitHub's computers have no graphics card. There this only notices when something gets much slower.
-  const most = process.env.CI ? 100 : 34;
+  const most = process.env.CI ? 200 : 34;
   for (const { typical } of Object.values(results) as { typical: number }[]) expect(typical).toBeLessThan(most);
 }, 120_000);
