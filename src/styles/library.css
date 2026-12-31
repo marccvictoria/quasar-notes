@@ -30,38 +30,47 @@
 .divider:active::after {
   opacity: 1;
 }
+.refbody {
+  position: relative;
+  height: 100%;
+}
 .refscroll {
   height: 100%;
   overflow-y: auto;
-  padding: 60px 18px 40px;
-  /* The toolbar lies over the top, so a page that was asked for has to stop below it.
-     `useKeptPlace` knows this number too. */
-  scroll-padding-top: 60px;
+  padding: 112px 18px 40px;
+  /* The toolbar and the title lie over the top, so a page that was asked for has to stop below
+     them. `LINE_PX` is the same number. */
+  scroll-padding-top: 112px;
 }
-.refscroll header {
+.refbody > header {
+  position: absolute;
+  z-index: 2;
+  inset: 52px 0 auto;
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  margin-bottom: 10px;
+  height: 52px;
+  padding: 0 18px;
+  background: color-mix(in srgb, var(--desk) 76%, transparent);
+  backdrop-filter: blur(24px) saturate(180%);
+  box-shadow: 0 1px 0 var(--line);
   font-size: 0.8125rem;
   line-height: 1.35;
 }
-.refscroll header span {
-  display: block;
-  color: var(--ink-2);
-}
-.refscroll header > div {
+.refbody > header > div {
   flex: 1;
   min-width: 0;
-  overflow: hidden;
 }
-.refscroll header strong {
+.refbody > header strong,
+.refbody > header span {
   display: block;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.refscroll header .secondary {
+.refbody > header div span {
+  color: var(--ink-2);
+}
+.refbody > header .secondary {
   margin: 0 6px;
 }
 .pdf-page {

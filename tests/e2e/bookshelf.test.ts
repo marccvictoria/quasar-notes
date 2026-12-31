@@ -191,14 +191,20 @@ test('goes on reading where the user stopped, and a link does not lose the place
     app.run<number>(
       `const top = document.querySelector('.refscroll').getBoundingClientRect().top;
        const pages = [...document.querySelectorAll('.pdf-page')];
-       return pages.findLastIndex(p => p.getBoundingClientRect().top <= top + 64) + 1;`,
+       return pages.findLastIndex(p => p.getBoundingClientRect().top <= top + 116) + 1;`,
     );
   await until('page 17', async () => (await page()) === 17);
   // It has to hold while the pane opens and pages take their real size.
   await sleep(1200);
   expect(await page()).toBe(17);
+  await shoot('reading');
+  // The button stays in sight, so closing takes no scrolling and the place is kept.
   await click('[aria-label="Close reference"]');
   await sleep(600);
+  await click(book('Astronomy'));
+  await sees('Page 17 of 30');
+  await app.keys('Escape');
+  await sleep(300);
 });
 
 /** Sets the clock of the page, and tells it that time has passed. */

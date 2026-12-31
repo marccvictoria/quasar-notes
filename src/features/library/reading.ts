@@ -63,8 +63,11 @@ export class ReadingPlaces {
   }
 }
 
-/** Below the toolbar, where a page stops when it was asked for. */
-const LINE_PX = 60;
+/**
+ * Where a page stops when it was asked for: below the toolbar and the title. Same as
+ * `scroll-padding-top` of `.refscroll`.
+ */
+export const LINE_PX = 112;
 /** Rounding can leave a page a little below the line it was sent to. */
 export const NEARLY_PX = 4;
 const SETTLED_MS = 250;

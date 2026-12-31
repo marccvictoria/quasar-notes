@@ -1,10 +1,9 @@
 import { motion } from 'motion/react';
 import { type ReactNode, type Ref, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
 import { spring } from '../../ui/motion';
+import { LINE_PX } from './reading';
 
 const GAP = 8;
-/** Below the window's toolbar. */
-const TOP = 60;
 
 /** A few actions floating over something in a PDF, or under it where there is no room above. */
 export function PickBar({
@@ -25,7 +24,7 @@ export function PickBar({
   useLayoutEffect(() => {
     if (!bar.current) return;
     const { offsetWidth: width, offsetHeight: height } = bar.current;
-    const below = box.top - height - GAP < TOP;
+    const below = box.top - height - GAP < LINE_PX;
     const left = box.left + box.width / 2 - width / 2;
     setPlace({
       left: Math.max(8, Math.min(left, innerWidth - width - 8)),

@@ -110,43 +110,48 @@ export function ReferencePane({
           settle(width.get());
         }}
       />
-      <motion.div ref={pages} className="refscroll" style={{ width: inner }}>
+      <motion.div className="refbody" style={{ width: inner }}>
         {item && (
-          <>
-            <header>
-              <div>
-                <strong>{nameOfItem(item)}</strong>
-                <span>{item.by}</span>
-              </div>
-              {item.url && (
-                <button
-                  type="button"
-                  className="secondary small"
-                  onClick={() => item.url && openLink(item.url).catch(() => {})}
-                >
-                  Open on YouTube
-                </button>
-              )}
-              <button type="button" className="tool" aria-label="Close reference" onClick={onClose}>
-                <Icon name="close" />
+          // Not among the pages: scrolling up to close a PDF would lose the page being read.
+          <header>
+            <div>
+              <strong>{nameOfItem(item)}</strong>
+              <span>{item.by}</span>
+            </div>
+            {item.url && (
+              <button
+                type="button"
+                className="secondary small"
+                onClick={() => item.url && openLink(item.url).catch(() => {})}
+              >
+                Open on YouTube
               </button>
-            </header>
-            {/* Closing it stops a video and lets go of a large file. */}
-            {open && (
-              <div style={{ '--marker': marker } as CSSProperties}>
-                <Viewer {...{ pages, item, spot, library, store, note, writer, openNote }} />
-              </div>
             )}
-            {open && item.kind === 'pdf' && (
-              <PassageBar
-                {...{ pages, item, note, writer, marker, onMarker }}
-                say={store.say}
-                // Saved right away, so the words show their color at once.
-                onWritten={() => void store.sync()}
-              />
-            )}
-          </>
+            <button type="button" className="tool" aria-label="Close reference" onClick={onClose}>
+              <Icon name="close" />
+            </button>
+          </header>
         )}
+        <div ref={pages} className="refscroll">
+          {item && (
+            <>
+              {/* Closing it stops a video and lets go of a large file. */}
+              {open && (
+                <div style={{ '--marker': marker } as CSSProperties}>
+                  <Viewer {...{ pages, item, spot, library, store, note, writer, openNote }} />
+                </div>
+              )}
+              {open && item.kind === 'pdf' && (
+                <PassageBar
+                  {...{ pages, item, note, writer, marker, onMarker }}
+                  say={store.say}
+                  // Saved right away, so the words show their color at once.
+                  onWritten={() => void store.sync()}
+                />
+              )}
+            </>
+          )}
+        </div>
       </motion.div>
     </motion.aside>
   );

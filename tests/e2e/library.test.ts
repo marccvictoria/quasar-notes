@@ -252,12 +252,12 @@ test('reads a PDF beside the notes and finds a linked passage', async () => {
   expect(readFileSync(join(vault, 'Inbox/Reading.md'), 'utf8')).toBe(before);
 });
 
-test('opens a linked page below the toolbar', async () => {
+test('opens a linked page below the title', async () => {
   await click('.pane[data-active=true] a.link', 'page two');
   await until('the whole page to show', () =>
     app.run<boolean>(`
       const top = document.querySelector('[data-page="2"]').getBoundingClientRect().top;
-      const bar = document.querySelector('.toolbar').getBoundingClientRect().bottom;
+      const bar = document.querySelector('.refbody > header').getBoundingClientRect().bottom;
       return top >= bar && top < bar + 20;`),
   );
 });
@@ -339,13 +339,13 @@ test('drags the pane wider, and shut', async () => {
   const first = await width();
   await click('.pane[data-active=true] a.link', 'page two');
   const top = () => app.run<number>(`return document.querySelector('[data-page="2"]').getBoundingClientRect().top`);
-  await until('page two', async () => Math.abs((await top()) - 60) < 2);
+  await until('page two', async () => Math.abs((await top()) - 112) < 2);
   const at = await spot('.divider');
   await app.mouse([at, { x: at.x - 60, y: at.y }, { x: at.x - 61, y: at.y }]);
   await sleep(600);
   expect(await width()).toBeGreaterThan(first + 20);
   // The pages above grew, and the one being read stayed.
-  expect(Math.abs((await top()) - 60)).toBeLessThan(3);
+  expect(Math.abs((await top()) - 112)).toBeLessThan(3);
   await app.run(
     `window.times = []; let last = performance.now(); const t = () => { const n = performance.now(); window.times.push(n - last); last = n; window.timing && requestAnimationFrame(t); }; window.timing = true; requestAnimationFrame(t);`,
   );

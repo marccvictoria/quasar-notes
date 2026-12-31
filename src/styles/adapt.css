@@ -30,6 +30,10 @@
     background: var(--bg);
     backdrop-filter: none;
   }
+  .refbody > header {
+    background: var(--desk);
+    backdrop-filter: none;
+  }
   [data-glass="true"] .floating {
     background: var(--raised);
     backdrop-filter: none;
@@ -42,6 +46,9 @@
   }
   .toolbar {
     background: var(--bg);
+  }
+  .refbody > header {
+    background: var(--desk);
   }
   [data-glass="true"] .floating {
     background: var(--raised);

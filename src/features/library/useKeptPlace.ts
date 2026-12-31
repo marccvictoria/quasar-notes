@@ -1,8 +1,5 @@
 import { type RefObject, useLayoutEffect } from 'react';
-import { NEARLY_PX } from './reading';
-
-/** Where a page stops when it was asked for: below the toolbar. Same as `scroll-padding-top`. */
-const LINE_PX = 60;
+import { LINE_PX, NEARLY_PX } from './reading';
 
 /**
  * Keeps the page being read in place when pages change size, such as while the pane opens or is
