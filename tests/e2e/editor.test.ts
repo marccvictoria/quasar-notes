@@ -110,6 +110,26 @@ test('a new line is close to the one above', async () => {
   await shoot('lines');
 });
 
+test('empty lines are still there when the note is opened again', async () => {
+  write('Inbox/Room.md', 'One\n\nTwo\n');
+  await edit('Room');
+  for (let i = 0; i < 4; i++) await app.keys('Enter');
+  await type('Three');
+  await hasFile('Inbox/Room.md', 'One\n\nTwo\n\n\n\n\nThree\n');
+  const lines = () =>
+    app.run<string[]>(
+      `return [...document.querySelectorAll('.pane[data-active=true] .prose > p')].map(p => p.textContent)`,
+    );
+  const typed = ['One', 'Two', '', '', '', 'Three'];
+  expect(await lines()).toEqual(typed);
+  await app.keys('Ctrl', 'w');
+  await until('the tab to close', async () => !(await lines()).includes('Three'));
+  await click('.leaf', 'Room');
+  await until('the note', async () => (await lines()).includes('Three'));
+  expect(await lines()).toEqual(typed);
+  await shoot('empty-lines');
+});
+
 test('formulas are drawn while typing, with their own fonts', async () => {
   await edit('Maths');
   await type('The area is $x^2$ here');

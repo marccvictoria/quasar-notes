@@ -162,13 +162,14 @@ describe('the editor', () => {
       back();
       expect([text(), signs()]).toEqual(['text\n\n# Sums\n', '# ']);
       back();
-      expect([text(), signs()]).toEqual(['text\n\nSums\n', null]);
+      // The empty line the editor put below the heading now follows text, where it counts.
+      expect([text(), signs()]).toEqual(['text\n\nSums\n\n', null]);
       editor.commands.undo();
       expect(text()).toBe('text\n\n# Sums\n');
       editor.commands.undo();
       expect(text()).toBe('text\n\n## Sums\n');
       back(true);
-      expect(text()).toBe('text\n\nSums\n');
+      expect(text()).toBe('text\n\nSums\n\n');
     });
 
     test('an empty heading can be changed too', () => {

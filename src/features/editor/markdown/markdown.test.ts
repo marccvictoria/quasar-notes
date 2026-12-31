@@ -202,7 +202,7 @@ describe('editing one thing', () => {
 
   test('a block can be removed, moved or added between others', () => {
     const { doc, save } = open('a\n\n\nb\n***\nc\n');
-    const [a, b, rule, c] = doc.content as [JSONContent, JSONContent, JSONContent, JSONContent];
+    const [a, , b, rule, c] = doc.content as [JSONContent, JSONContent, JSONContent, JSONContent, JSONContent];
     expect(save({ ...doc, content: [a, c] })).toBe('a\n\nc\n');
     expect(save({ ...doc, content: [b, rule, c, a] })).toBe('b\n***\nc\n\na\n');
     expect(save({ ...doc, content: [a, p(t('x')), b, rule, c] })).toBe('a\n\nx\n\nb\n***\nc\n');
@@ -445,6 +445,56 @@ describe('new text', () => {
             .trim();
           const again = open(saved).doc.content?.filter(block => block.type === 'paragraph') ?? [];
           expect(again.map(textOf).join('').replace(/\s+/g, ' ').trim()).toBe(words);
+        }),
+        { numRuns: 2000 },
+      );
+    },
+    PATIENCE,
+  );
+});
+
+describe('empty lines', () => {
+  const none = p();
+  const lines = (text: string) => (open(text).doc.content ?? []).map(textOf);
+
+  test('stay where they were made', () => {
+    const { doc, save } = open('One.\n\nTwo.\n');
+    const [one = none, two = none] = doc.content ?? [];
+    const saved = save({ ...doc, content: [none, one, none, none, none, two, none] });
+    expect(saved).toBe('\n\nOne.\n\n\n\n\nTwo.\n\n');
+    expect(lines(saved)).toEqual(['', 'One.', '', '', '', 'Two.', '']);
+    expect(open(saved).save({ ...doc, content: [one, two] })).toBe('\nOne.\n\nTwo.\n');
+  });
+  test('a note can be only empty lines', () => {
+    const { doc, save } = open('');
+    expect(save()).toBe('');
+    expect(lines(save({ ...doc, content: [none, none, none] }))).toEqual(['', '', '']);
+  });
+  test('the one the editor puts below other blocks isn’t saved', () => {
+    for (const text of ['# One\n', '# One', '# One\n\n']) {
+      const { doc, save } = open(text);
+      expect(save({ ...doc, content: [...(doc.content ?? []).slice(0, 1), none] })).toBe(text);
+    }
+  });
+  test('Windows line endings stay', () => {
+    const { doc, save } = open('One.\r\n\r\nTwo.\r\n');
+    const [one = none, two = none] = doc.content ?? [];
+    expect(save({ ...doc, content: [one, none, two] })).toBe('One.\r\n\r\n\r\nTwo.\r\n');
+  });
+  test(
+    'any number of them comes back, between any text',
+    async () => {
+      const count = fc.integer({ min: 0, max: 4 });
+      await fc.assert(
+        fc.property(fc.array(fc.tuple(count, fc.boolean()), { minLength: 1, maxLength: 5 }), count, (parts, end) => {
+          const blocks = (n: number) => Array.from({ length: n }, () => none);
+          const content = parts.flatMap(([n, title], i) => [
+            ...blocks(n),
+            title ? { type: 'heading', attrs: { level: 2 }, content: [t(`h${i}`)] } : p(t(`p${i}`)),
+          ]);
+          const { doc, save } = open('p0\n\n\n\n## h1\np1\n');
+          const all = [...content, ...blocks(end), p(t('end'))];
+          expect(lines(save({ ...doc, content: all }))).toEqual(all.map(textOf));
         }),
         { numRuns: 2000 },
       );

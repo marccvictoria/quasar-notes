@@ -2,6 +2,7 @@ import type { JSONContent } from '@tiptap/core';
 import { noteSchema } from '../schema';
 import {
   calloutHead,
+  emptiesIn,
   type Layout,
   type NoteText,
   type Piece,
@@ -11,6 +12,7 @@ import {
   textOf,
   tidy,
   unpad,
+  usualBreaks,
 } from './read';
 import { type Span, splitRow, toCell } from './rows';
 
@@ -95,19 +97,41 @@ function align(blocks: JSONContent[], pieces: Piece[]): Match[] {
 
 // ---- Blocks ------------------------------------------------------------
 
-/** Markdown can't express an empty paragraph, except as an empty list item. */
+/**
+ * Markdown can't express an empty paragraph, except as an empty list item. Between the blocks of a
+ * note, `withEmpties` keeps them as further blank lines.
+ */
 const isEmpty = ({ type, content }: JSONContent) => (type === 'paragraph' || type === 'source') && !content?.length;
 const hasBlankLine = (gap: string) => splitLines(gap).length > 2;
+
+/** Gives a gap as many blank lines as there are empty paragraphs. One that fits stays as it is. */
+function withEmpties(gap: string, count: number, at: 'edge' | 'between', eol: string): string {
+  if (emptiesIn(gap, at) === count) return gap;
+  const lines = gap.match(/[^\r\n]*(?:\r\n|\n|\r)/g) ?? [];
+  const pad = gap.slice(lines.join('').length);
+  const wanted = usualBreaks(at) + count;
+  return lines.slice(0, wanted).join('') + eol.repeat(Math.max(0, wanted - lines.length)) + pad;
+}
 
 function compose(all: JSONContent[], original: Layout | undefined, context: Context, newLead?: string): string {
   const inItem = context.parent === 'item';
   const blocks = all.filter((block, i) => !isEmpty(block) || (inItem && i === 0));
   const pieces = original?.pieces ?? [];
   const gaps = original?.gaps ?? [];
-  if (!blocks.length) return pieces.some(p => p.raw) ? '' : gaps.join('');
+  const inNote = context.parent === 'note';
+  if (!blocks.length) {
+    const blank = pieces.some(p => p.raw) ? '' : gaps.join('');
+    return inNote ? withEmpties(blank, Math.max(0, all.length - 1), 'edge', context.eol) : blank;
+  }
+  /** The empty paragraphs above each block, and at the end. */
+  const empties = [0];
+  for (const block of inNote ? all : [])
+    if (isEmpty(block)) empties.push((empties.pop() ?? 0) + 1);
+    else empties.push(0);
   const loose = gaps.slice(1, -1).some(hasBlankLine);
   const { eol } = context;
   let out = newLead ?? gaps[0] ?? '';
+  if (inNote) out = withEmpties(out, empties[0] ?? 0, 'edge', eol);
   let before: Match | undefined;
   let earlier: Match | undefined;
   /** Whether the block above is a line of its own right below a list. */
@@ -118,12 +142,14 @@ function compose(all: JSONContent[], original: Layout | undefined, context: Cont
     if (before) {
       const follows = follow(before, match);
       const kept = follows ? gaps[match.from ?? 0] : undefined;
-      const close = kept !== undefined && !hasBlankLine(kept);
+      const count = empties[i] ?? 0;
+      const close = kept !== undefined && !hasBlankLine(kept) && !count;
       const untouched =
         before.same && match.same && (earlier ? earlier.same && follow(earlier, before) : before.from === 0);
       const joins: boolean = close && !untouched && wouldJoin(before.json, match.json, apart);
       const space = context.parent === 'list' ? loose : joins || !inItem || !fitsBelow(before.json, match.json);
-      out += (joins ? undefined : kept) ?? eol + (space ? eol : '') + (piece?.pad ?? context.pad);
+      const gap = (joins ? undefined : kept) ?? eol + (space ? eol : '') + (piece?.pad ?? context.pad);
+      out += inNote ? withEmpties(gap, count, 'between', eol) : gap;
       belowList = close && !joins && match.json.type === 'paragraph' && endsIn(before.json) === 'paragraph';
     }
     // Text beside a marker and its box continues below the text, not below the box.
@@ -134,8 +160,12 @@ function compose(all: JSONContent[], original: Layout | undefined, context: Cont
     apart = belowList;
   }
   // A file that was empty gets a final line ending. Otherwise the end stays as it was.
-  const tail = pieces.length ? gaps.at(-1) : context.parent === 'note' ? eol : '';
-  return out + (tail ?? '');
+  const tail = (pieces.length ? gaps.at(-1) : inNote ? eol : '') ?? '';
+  if (!inNote) return out + tail;
+  const last = empties.at(-1) ?? 0;
+  // The editor puts an empty line below anything but text, so one there may not be the user's.
+  const added = last < 2 && before?.json.type !== 'paragraph' && emptiesIn(tail, 'edge') < 2;
+  return out + (added ? tail : withEmpties(tail, last, 'edge', eol));
 }
 
 const follow = (above: Match, below: Match) => below.from !== null && above.from === below.from - 1;

@@ -121,6 +121,14 @@ export const source = (value: string): JSONContent => ({ type: 'source', content
 const atLeastOne = (content: JSONContent[]) => (content.length ? content : [{ type: 'paragraph' }]);
 const contentOf = (layout: Layout) => atLeastOne(layout.pieces.map(p => p.json));
 
+/** More empty lines than anyone types would only slow the note down. */
+const MOST_EMPTY = 200;
+/** How many line endings a gap has before each further one is an empty line the user made. */
+export const usualBreaks = (at: 'edge' | 'between') => (at === 'edge' ? 1 : 2);
+/** The empty lines a gap between blocks, or at an edge of the note, shows as. */
+export const emptiesIn = (gap: string, at: 'edge' | 'between') =>
+  Math.min(MOST_EMPTY, Math.max(0, splitLines(gap).length - 1 - usualBreaks(at)));
+
 function padBefore(text: string, at: number) {
   const line = Math.max(text.lastIndexOf('\n', at - 1), text.lastIndexOf('\r', at - 1)) + 1;
   return text.slice(line, at).replace(/[^\t]/g, ' ');
@@ -343,4 +351,13 @@ export function tidy(nodes: JSONContent[]): JSONContent[] {
 }
 const sameMarks = (a: JSONContent, b: JSONContent) => JSON.stringify(a.marks) === JSON.stringify(b.marks);
 
-export const documentOf = (layout: Layout): JSONContent => ({ type: 'doc', content: contentOf(layout) });
+export function documentOf({ pieces, gaps }: Layout): JSONContent {
+  const empties = (i: number) =>
+    Array.from({ length: emptiesIn(gaps[i] ?? '', i && i < pieces.length ? 'between' : 'edge') }, () => ({
+      type: 'paragraph',
+    }));
+  // Without blocks, the only gap is the whole note, and its first line is there anyway.
+  if (!pieces.length) return { type: 'doc', content: [{ type: 'paragraph' }, ...empties(0)] };
+  const content = pieces.flatMap((piece, i) => [...empties(i), piece.json]);
+  return { type: 'doc', content: [...content, ...empties(pieces.length)] };
+}

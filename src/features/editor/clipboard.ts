@@ -14,7 +14,9 @@ export function readPasted(text: string, view: EditorView, plain: boolean): Slic
       .map(line => schema.node('paragraph', null, line ? schema.text(line) : []));
     return new Slice(Fragment.from(lines), 1, 1);
   }
-  const doc = schema.nodeFromJSON(documentOf(readNote(text)));
+  // Blank lines around what was copied aren't part of it.
+  const inside = text.replace(/^(?:[ \t]*(?:\r\n|\n|\r))+/, '').trimEnd();
+  const doc = schema.nodeFromJSON(documentOf(readNote(inside)));
   // Words pasted into a sentence join it. Other blocks stay blocks of their own.
   const open = (node: typeof doc.firstChild) => Number(node?.type.name === 'paragraph');
   return new Slice(doc.content, open(doc.firstChild), open(doc.lastChild));

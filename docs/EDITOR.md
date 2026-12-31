@@ -46,6 +46,8 @@ Interactive blocks are described in [INTERACTIVE-BLOCKS](INTERACTIVE-BLOCKS.md).
 
 A line without indentation right below a list stands on its own and ends the list, as in Obsidian. Markdown itself counts it as part of the last item, and so does the index in Rust, where it makes no difference. Below such a line a list may go on with any number. Quotes keep unindented lines (`endOfList` in `syntax.ts`).
 
+Each blank line beyond the usual one between two blocks is an empty paragraph, and so is each beyond the usual line ending at the top or bottom of the note (`emptiesIn` in `read.ts`, `withEmpties` in `write.ts`). Inside lists and quotes, empty paragraphs aren't saved. The editor keeps an empty line below a last block that isn't text, so a single one there isn't saved either.
+
 ## Headings
 
 The heading with the cursor shows its `#` signs (`heading.ts`). With the cursor in front of the words, `#` adds a sign and Backspace takes one away; below one, the heading is a normal line. The signs are drawn and aren't part of the text, so nothing is saved until the level changes. They wait for the mouse button to come up, because they move the words.
