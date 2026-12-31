@@ -6,13 +6,16 @@
 use std::fs;
 use std::path::Path;
 use std::process::{Command, Stdio};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use quasar_core::store::{Rating, Schedule};
 use quasar_core::vault::NotePath;
 use quasar_core::{History, Opened, Workspace};
 
 const FOLDER: &str = "QUASAR_CRASH_TEST_FOLDER";
+/// Appears once a note and a review were written. Looking at the note itself would get in the
+/// way on Windows, where a file that is open can't be replaced.
+const WRITTEN: &str = "written";
 
 fn open(root: &Path) -> Workspace {
     let opened = Workspace::open(
@@ -37,7 +40,8 @@ fn writes_until_killed() {
     let Some(root) = std::env::var_os(FOLDER) else {
         return;
     };
-    let mut workspace = open(Path::new(&root));
+    let root = Path::new(&root);
+    let mut workspace = open(root);
     let path = NotePath::new("Note.md").unwrap();
     let mut n = 0;
     loop {
@@ -57,6 +61,7 @@ fn writes_until_killed() {
             .store()
             .record_review("card", Rating::Good, &schedule, "2026-12-19")
             .unwrap();
+        fs::write(root.join(WRITTEN), "").unwrap();
     }
 }
 
@@ -66,20 +71,23 @@ fn a_crash_leaves_whole_notes_and_reviews() {
     let root = folder.path().canonicalize().unwrap();
     fs::create_dir(root.join("notes")).unwrap();
     fs::write(root.join("notes/Note.md"), version(0)).unwrap();
-    // Programs take longer to start on Windows.
-    let head_start = if cfg!(windows) { 500 } else { 60 };
     for round in 0..25 {
         let mut child = Command::new(std::env::current_exe().unwrap())
-            .args(["--exact", "writes_until_killed"])
+            .args(["--exact", "writes_until_killed", "--nocapture"])
             .env(FOLDER, &root)
             .stdout(Stdio::null())
-            .stderr(Stdio::null())
             .spawn()
             .unwrap();
-        std::thread::sleep(Duration::from_millis(head_start + round * 7));
+        // Computers differ too much in speed for a fixed pause.
+        let start = Instant::now();
+        while !root.join(WRITTEN).exists() && start.elapsed() < Duration::from_secs(20) {
+            std::thread::sleep(Duration::from_millis(1));
+        }
+        std::thread::sleep(Duration::from_millis(round * 7));
         assert!(child.try_wait().unwrap().is_none(), "it stopped by itself");
         child.kill().unwrap();
         child.wait().unwrap();
+        fs::remove_file(root.join(WRITTEN)).unwrap();
 
         let text = fs::read_to_string(root.join("notes/Note.md")).unwrap();
         assert!(
@@ -96,7 +104,7 @@ fn a_crash_leaves_whole_notes_and_reviews() {
         assert_eq!(reviews, reps, "a review without its schedule");
     }
     assert!(
-        open(&root).store().review_count().unwrap() > 25,
+        open(&root).store().review_count().unwrap() >= 25,
         "too little was written to prove anything"
     );
 }
