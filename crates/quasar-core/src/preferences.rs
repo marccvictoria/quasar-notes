@@ -305,7 +305,7 @@ pub(crate) fn write_json(file: &Path, value: &impl Serialize) -> Result<()> {
         .and_then(|()| new.flush())
         .and_then(|()| new.as_file().sync_all())
         .context("write", file)?;
-    new.persist(file)
+    crate::vault::replace(new, file)
         .map_err(|error| error.error)
         .context("write", file)?;
     Ok(())

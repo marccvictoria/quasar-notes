@@ -912,7 +912,7 @@ fn write_through(scratch: &Path, target: &Path, bytes: &[u8], existing: Existing
     // Without this, a power cut could leave an empty file under the note's name.
     file.as_file().sync_all().context("write", target)?;
     let moved = match existing {
-        Existing::Replace => file.persist(target),
+        Existing::Replace => replace(file, target),
         Existing::Refuse => file.persist_noclobber(target),
     };
     match moved {
@@ -923,6 +923,33 @@ fn write_through(scratch: &Path, target: &Path, bytes: &[u8], existing: Existing
             Err(Error::AlreadyExists(target.display().to_string()))
         }
         Err(failed) => Err(failed.error).context("write", target),
+    }
+}
+
+/// Puts a finished file in the place of `target`.
+///
+/// Windows refuses while another program has `target` open. Virus scanners and programs that sync
+/// folders do that for a moment, often right after a save, so there it tries again for half a second.
+pub(crate) fn replace(
+    mut file: tempfile::NamedTempFile,
+    target: &Path,
+) -> std::result::Result<File, tempfile::PersistError> {
+    /// Windows' own number for a file that another program is using.
+    const IN_USE: i32 = 32;
+    let mut tries = if cfg!(windows) { 25 } else { 0 };
+    loop {
+        match file.persist(target) {
+            Err(failed)
+                if tries > 0
+                    && (failed.error.kind() == ErrorKind::PermissionDenied
+                        || failed.error.raw_os_error() == Some(IN_USE)) =>
+            {
+                tries -= 1;
+                file = failed.file;
+                std::thread::sleep(std::time::Duration::from_millis(20));
+            }
+            done => return done,
+        }
     }
 }
 

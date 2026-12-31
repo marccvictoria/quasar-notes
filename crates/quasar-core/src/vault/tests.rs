@@ -395,3 +395,32 @@ fn a_forged_trash_entry_cannot_move_other_files() {
         assert!(matches!(vault.restore(id), Err(Error::NotFound(_))));
     }
 }
+
+/// Virus scanners and programs that sync folders open a note for a moment, often right after a save.
+#[cfg(windows)]
+#[test]
+fn saves_while_another_program_reads_the_note() {
+    use std::os::windows::fs::OpenOptionsExt;
+
+    const LETS_OTHERS_READ: u32 = 1;
+    let (_folder, vault) = vault();
+    let path = NotePath::new("Note.md").unwrap();
+    fs::write(vault.root().join("Note.md"), "old").unwrap();
+    fs::write(vault.root().join("Other.md"), "other").unwrap();
+    let base = vault.read(&path).unwrap().hash;
+    let reader = fs::OpenOptions::new()
+        .read(true)
+        .share_mode(LETS_OTHERS_READ)
+        .open(vault.root().join("Note.md"))
+        .unwrap();
+    let blocked = fs::rename(vault.root().join("Other.md"), vault.root().join("Note.md"));
+    assert!(blocked.is_err(), "nothing is in the way");
+
+    let done = std::thread::spawn(move || {
+        std::thread::sleep(std::time::Duration::from_millis(100));
+        drop(reader);
+    });
+    vault.save(&path, "new", &base).unwrap();
+    done.join().unwrap();
+    assert_eq!(vault.read(&path).unwrap().text, "new");
+}
