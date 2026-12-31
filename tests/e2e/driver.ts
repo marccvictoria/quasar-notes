@@ -47,6 +47,11 @@ async function call<T>(method: 'GET' | 'POST' | 'DELETE', path: string, body?: u
   const response = await fetch(SERVER + path, {
     method,
     ...(body === undefined ? {} : { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
+    ...(WINDOWS ? { signal: AbortSignal.timeout(45_000) } : {}),
+  }).catch(async error => {
+    if (!WINDOWS) throw error;
+    const page = await askPage(ABOUT);
+    throw new Error(`${path}: ${error}. The page says: ${page}\n${windowsState()}`);
   });
   const { value } = (await response.json()) as { value: T & { error?: string; message?: string } };
   if (!response.ok) throw new Error(`${path}: ${value.error}: ${value.message}`);
@@ -89,16 +94,94 @@ function windowsState() {
   }
 }
 
-/** Waits until Edge shows the app's page. */
+const ABOUT = `(async () => JSON.stringify({
+  state: document.readyState, now: Math.round(performance.now()), root: document.getElementById('root')?.innerHTML.slice(0, 200),
+  tauri: typeof window.__TAURI_INTERNALS__, frames: [...document.querySelectorAll('iframe')].map(f => f.id + ' ' + f.src.slice(0, 60)),
+  sheets: [...document.querySelectorAll('link')].map(l => l.href + ' ' + !!l.sheet),
+  got: performance.getEntriesByType('resource').map(e => [e.name.slice(-50), Math.round(e.startTime), Math.round(e.responseStart), Math.round(e.responseEnd), e.responseStatus]),
+  again: await Promise.all([...document.querySelectorAll('script[src], link[href]')].map(e => Promise.race([
+    fetch(e.src || e.href, { cache: 'no-store' }).then(async r => r.status + ' ' + (await r.text()).length, String), new Promise(d => setTimeout(d, 4000, 'nothing'))]))),
+}))()`;
+
+const READY = `document.readyState === 'complete' && !!document.getElementById('root')?.innerText`;
+
+/** Asks the page itself, without the driver. Tells a frozen page from a driver that lost it. */
+async function askPage(script: string): Promise<string> {
+  const pages = await fetch(`http://127.0.0.1:${PORT + 1}/json`).then(
+    r => r.json() as Promise<{ type: string; url: string; webSocketDebuggerUrl: string }[]>,
+    () => [],
+  );
+  const page = pages.find(page => page.type === 'page' && page.url.startsWith('http://tauri.localhost'));
+  if (!page) return 'no page';
+  return new Promise(done => {
+    const socket = new WebSocket(page.webSocketDebuggerUrl);
+    const end = (answer: string) => {
+      clearTimeout(timer);
+      socket.close();
+      done(answer);
+    };
+    const timer = setTimeout(() => end('no answer'), 12_000);
+    socket.onerror = () => end('no connection');
+    socket.onopen = () =>
+      socket.send(
+        JSON.stringify({ id: 1, method: 'Runtime.evaluate', params: { expression: script, awaitPromise: true } }),
+      );
+    socket.onmessage = ({ data }) => {
+      const { id, result } = JSON.parse(String(data)) as { id?: number; result?: { result?: { value?: unknown } } };
+      if (id === 1) end(String(result?.result?.value));
+    };
+  });
+}
+
+/** The Edge the last test used. */
+let lastEdge = '';
+/** Each Edge that starts has an address of its own. */
+const edge = () =>
+  fetch(`http://127.0.0.1:${PORT + 1}/json/version`).then(
+    async r => ((await r.json()) as { webSocketDebuggerUrl: string }).webSocketDebuggerUrl,
+    () => '',
+  );
+
+/** Waits until Edge shows the app's page. The Edge of the last window may still answer while it ends. */
 async function windowOpen() {
   for (let tries = 0; ; tries++) {
+    const now = await edge();
     const pages = await fetch(`http://127.0.0.1:${PORT + 1}/json`).then(
       r => r.json() as Promise<{ type: string; url: string }[]>,
       () => [],
     );
-    if (pages.some(page => page.type === 'page' && page.url.startsWith('http://tauri.localhost'))) return;
-    if (tries > 150) throw new Error(`the window did not open: ${JSON.stringify(pages)}\n${windowsState()}`);
+    // Edge's driver stops frames that are just opening, and may forget to let them go on. Tauri's
+    // own frame is one of them, and without it the app waits for good.
+    const shown = (await askPage(READY)) === 'true';
+    if (shown && now && now !== lastEdge && now === (await edge())) {
+      lastEdge = now;
+      return;
+    }
+    if (tries > 150)
+      throw new Error(
+        `the window did not open: ${await askPage(ABOUT)} ${now} after ${lastEdge} ${JSON.stringify(pages)}\n${windowsState()}`,
+      );
     await sleep(200);
+  }
+}
+
+async function startDriver(env: NodeJS.ProcessEnv): Promise<ChildProcess> {
+  const driver = WINDOWS
+    ? spawn('msedgedriver', [`--port=${PORT}`], { stdio: 'ignore', env })
+    : spawn('tauri-driver', ['--port', String(PORT), '--native-port', String(PORT + 1)], { stdio: 'ignore', env });
+  let failure: Error | null = null;
+  driver.once('error', error => {
+    failure = error;
+  });
+  for (let tries = 0; ; tries++) {
+    if (failure) throw failure;
+    const answers = await fetch(`${SERVER}/status`).then(
+      r => r.ok,
+      () => false,
+    );
+    if (answers) return driver;
+    if (tries > 50) throw new Error('the driver did not start');
+    await sleep(100);
   }
 }
 
@@ -119,32 +202,25 @@ export async function openApp(given?: string) {
   const own = WINDOWS
     ? spawn(APP, [], { stdio: 'inherit', env: { ...env, QUASAR_E2E_DEBUG_PORT: String(PORT + 1) } })
     : null;
-  const driver: ChildProcess = WINDOWS
-    ? spawn('msedgedriver', [`--port=${PORT}`], { stdio: 'ignore', env })
-    : spawn('tauri-driver', ['--port', String(PORT), '--native-port', String(PORT + 1)], { stdio: 'ignore', env });
-  let failure: Error | null = null;
-  driver.once('error', error => {
-    failure = error;
-  });
-  for (let tries = 0; ; tries++) {
-    if (failure) throw failure;
-    if (
-      await fetch(`${SERVER}/status`).then(
-        r => r.ok,
-        () => false,
-      )
-    )
-      break;
-    if (tries > 50) throw new Error('the driver did not start');
-    await sleep(100);
-  }
+  let driver = await startDriver(env);
   if (WINDOWS) await windowOpen();
-  const { sessionId } = await call<{ sessionId: string }>('POST', '/session', {
-    capabilities: {
-      alwaysMatch: WINDOWS
-        ? { browserName: 'webview2', 'ms:edgeOptions': { debuggerAddress: `127.0.0.1:${PORT + 1}` } }
-        : { browserName: 'wry', 'tauri:options': { application: APP } },
-    },
+  const connect = () =>
+    call<{ sessionId: string }>('POST', '/session', {
+      capabilities: {
+        alwaysMatch: WINDOWS
+          ? { browserName: 'webview2', 'ms:edgeOptions': { debuggerAddress: `127.0.0.1:${PORT + 1}` } }
+          : { browserName: 'wry', 'tauri:options': { application: APP } },
+      },
+    });
+  const { sessionId } = await connect().catch(async error => {
+    if (!WINDOWS) throw error;
+    // The page was there a moment ago, and Edge's driver now and then can't reach it.
+    console.warn(`Edge's driver starts again: ${error}`);
+    const gone = ended(driver);
+    driver.kill();
+    await gone;
+    driver = await startDriver(env);
+    return connect();
   });
   const at = `/session/${sessionId}`;
   await call('POST', `${at}/timeouts`, { script: 30_000 });
