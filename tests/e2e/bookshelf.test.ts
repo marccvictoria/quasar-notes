@@ -292,7 +292,14 @@ const leftBehind = async (moving: string) => {
   );
 };
 
+/** Pets go where they like, also to a shelf below the edge of the window. */
+const showAllShelves = async () => {
+  await app.run(`document.querySelector('.bookcase').scrollIntoView({ block: 'end' }); return true;`);
+  await sleep(200);
+};
+
 test('what is moved leaves nothing behind on the shelves', async () => {
+  await showAllShelves();
   const pet = await until('a pet in sight', () =>
     app.run<Point | null>(
       `const pets = [...document.querySelectorAll('.pet')];
@@ -338,6 +345,7 @@ test('pets that don’t roam stay where they were put, also after a restart', as
   await click('.shelf-panel [role=switch]');
   await app.keys('Escape');
   await settled();
+  await showAllShelves();
   const pet = await until('a pet in sight', () =>
     app.run<Point | null>(
       `const pet = [...document.querySelectorAll('.pet')].find(el => el.getBoundingClientRect().bottom < innerHeight);
