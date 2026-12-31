@@ -24,7 +24,7 @@ import { momentIn, nameOfItem, opensIn, youtubeId } from '../library/model';
 import { DeskContext } from '../library/passage';
 import { ATOMIC, nameOf, stem } from '../vault/model';
 import type { VaultStore } from '../vault/useVault';
-import { pastedFiles, putIn, takeIn } from './attach';
+import { missingPicture, pastedFiles, putIn, takeIn } from './attach';
 import { blocksWithViews, openSelected } from './blocks';
 import { linkSelection, readPasted, writeCopied } from './clipboard';
 import { CodeColors } from './code';
@@ -297,11 +297,25 @@ export function NoteEditor({
       },
       handlePaste: (view, e) => {
         if (linkSelection(view, e)) return true;
-        const files = pastedFiles(e.clipboardData);
         const editor = editorRef.current;
-        if (!files.length || !editor) return false;
-        view.dispatch(view.state.tr.deleteSelection());
-        void putIn(editor, view.state.selection.from, takeIn(draft.path, files, true), sayLatest.current);
+        if (!editor) return false;
+        const put = (files: File[]) => {
+          view.dispatch(view.state.tr.deleteSelection());
+          void putIn(editor, view.state.selection.from, takeIn(draft.path, files, true), sayLatest.current);
+        };
+        const files = pastedFiles(e.clipboardData);
+        if (files.length) {
+          put(files);
+          return true;
+        }
+        const missing = missingPicture(e.clipboardData);
+        if (!missing) return false;
+        const html = e.clipboardData?.getData('text/html');
+        void missing.then(found => {
+          if (editor.isDestroyed) return;
+          if (found.length) put(found);
+          else if (html) view.pasteHTML(html);
+        });
         return true;
       },
       handleDrop: (view, e) => {

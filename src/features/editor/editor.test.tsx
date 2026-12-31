@@ -2,7 +2,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { Editor, getExtensionField } from '@tiptap/core';
-import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { refusal } from '../../app/shortcuts';
 import * as ipc from '../../ipc';
 import { blank } from '../library/model';
@@ -839,6 +839,49 @@ describe('a note on screen', () => {
       await screen.findByText('One.');
       fireEvent.paste(text(), { clipboardData: data });
       await waitFor(() => expect(draft.body()).toMatch(/!\[\[Pasted image \d{14}\.png\]\]/));
+    });
+
+    describe('when the web view leaves a copied picture out of the paste', () => {
+      const read = vi.fn();
+      beforeEach(() => {
+        vi.mocked(ipc.attach).mockImplementation(async (_note, name) => ({ target: name, in_library: false }));
+        read.mockReset().mockResolvedValue([{ types: ['image/png'], getType: async () => png('') }]);
+        vi.stubGlobal('navigator', { ...navigator, userAgent: 'X11; Linux x86_64', clipboard: { read } });
+      });
+      afterEach(() => vi.unstubAllGlobals());
+      const paste = (html = '', plain = '') =>
+        fireEvent.paste(text(), {
+          clipboardData: {
+            files: [],
+            getData: (kind: string) => (kind === 'text/html' ? html : kind === 'text/plain' ? plain : ''),
+            types: [...(html ? ['text/html'] : []), ...(plain ? ['text/plain'] : [])],
+          },
+        });
+
+      test.each(['', '<img src="https://example.com/a.png">'])('it is asked for (%s)', async html => {
+        const { draft } = await show('One.\n');
+        await screen.findByText('One.');
+        paste(html);
+        await waitFor(() => expect(draft.body()).toMatch(/!\[\[Pasted image \d{14}\.png\]\]/));
+      });
+
+      test('words are pasted without asking', async () => {
+        const { draft } = await show('One.\n');
+        await screen.findByText('One.');
+        paste('<p>words</p>', 'words');
+        await waitFor(() => expect(draft.body()).toContain('words'));
+        expect(read).not.toHaveBeenCalled();
+      });
+
+      test('nothing changes when there is none', async () => {
+        read.mockRejectedValue(new Error('not allowed'));
+        const { draft } = await show('One.\n');
+        await screen.findByText('One.');
+        paste();
+        await waitFor(() => expect(read).toHaveBeenCalled());
+        expect(ipc.attach).not.toHaveBeenCalled();
+        expect(draft.body()).toBe('One.\n');
+      });
     });
 
     test('files that notes can’t take are named', async () => {

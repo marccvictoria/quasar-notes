@@ -18,6 +18,27 @@ export function pastedFiles(data: DataTransfer | null): File[] {
   return !text || /^(?:file:\/\/|\/)/.test(text) ? files : [];
 }
 
+/**
+ * The web view of some Linux systems, such as Ubuntu 24.04, leaves a copied picture out of the paste.
+ * It gives the picture when asked, but only during the paste. `null` if there is nothing to ask for.
+ */
+export function missingPicture(data: DataTransfer | null): Promise<File[]> | null {
+  if (!data || !/Linux/.test(navigator.userAgent) || !navigator.clipboard?.read) return null;
+  if (data.files.length || data.getData('text/plain').trim()) return null;
+  // Browsers copy a picture together with the HTML that shows it.
+  const html = data.getData('text/html');
+  if (html ? !/<img\b/i.test(html) : data.types.length) return null;
+  return readPicture().catch(() => []);
+}
+
+async function readPicture(): Promise<File[]> {
+  for (const item of await navigator.clipboard.read()) {
+    const type = item.types.find(type => type.startsWith('image/'));
+    if (type) return [new File([await item.getType(type)], '', { type })];
+  }
+  return [];
+}
+
 /** A picture that was copied has no name of its own, only the one its program gives all of them. */
 const nameOfFile = (file: File, pasted: boolean) =>
   !file.name || (pasted && /^image\.\w+$/i.test(file.name))
