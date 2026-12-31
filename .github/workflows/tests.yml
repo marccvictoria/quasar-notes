@@ -229,7 +229,7 @@ jobs:
         run: |
           edge=$(ls -d "/c/Program Files (x86)/Microsoft/EdgeWebView/Application/"[0-9]*/ | sort -V | tail -1)
           version=$(basename "$edge")
-          curl -sSf -o driver.zip "https://msedgedriver.microsoft.com/$version/edgedriver_win64.zip"
+          curl -sSf --retry 5 --retry-all-errors -o driver.zip "https://msedgedriver.microsoft.com/$version/edgedriver_win64.zip"
           mkdir driver && (cd driver && 7z x -y ../driver.zip > /dev/null)
           ./driver/msedgedriver.exe --version
           cygpath -w "$PWD/driver" >> "$GITHUB_PATH"
