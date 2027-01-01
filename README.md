@@ -20,14 +20,14 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-123A33?labelColor=555" alt="license: AGPL-3.0"></a>
-  <a href="https://github.com/marccvictoria/quasar-notes/releases/latest"><img src="https://img.shields.io/badge/release-v0.1.0-123A33?labelColor=555" alt="release: v0.1.0"></a>
+  <a href="https://github.com/marccvictoria/quasar-notes/releases/latest"><img src="https://img.shields.io/badge/release-v0.2.0-123A33?labelColor=555" alt="release: v0.2.0"></a>
   <a href="#other-linux-distributions"><img src="https://img.shields.io/badge/Linux-x86__64-123A33?labelColor=555" alt="Linux: x86_64"></a>
   <a href="#windows"><img src="https://img.shields.io/badge/Windows-x86__64-123A33?labelColor=555" alt="Windows: x86_64"></a>
 </p>
 
 ---
 
-> **0.1.0** is the first release, for Linux and, newer and less tried, Windows 10 and 11. [Install it](#installation) or [build it from source](#prerequisites). macOS is untested.
+> **0.2.0** adds the bookshelf, pinned tabs, tab groups and updates from Settings. It runs on Linux and, newer and less tried, Windows 10 and 11. [Install it](#installation) or [build it from source](#prerequisites). macOS is untested.
 
 ![The dashboard, with cards due today, a review streak and a constellation of linked notes](docs/images/dashboard.png)
 
@@ -39,9 +39,9 @@ Download Quasar from the [latest release](https://github.com/marccvictoria/quasa
 
 | System | File |
 |---|---|
-| Windows 10 and 11 | `Quasar_0.1.0_x64-setup.exe` |
-| Ubuntu 22.04 or later, Debian 12 or later | `Quasar_0.1.0_amd64.deb` |
-| Arch, Fedora and other Linux distributions | `Quasar_0.1.0_amd64.AppImage` |
+| Windows 10 and 11 | `Quasar_0.2.0_x64-setup.exe` |
+| Ubuntu 22.04 or later, Debian 12 or later | `Quasar_0.2.0_amd64.deb` |
+| Arch, Fedora and other Linux distributions | `Quasar_0.2.0_amd64.AppImage` |
 
 On Linux, run the commands below in the folder you saved the file to.
 
@@ -52,7 +52,7 @@ Open the installer and follow its steps. It isn't signed, so Windows may say it 
 ### Ubuntu and Debian
 
 ```sh
-sudo apt install ./Quasar_0.1.0_amd64.deb
+sudo apt install ./Quasar_0.2.0_amd64.deb
 ```
 
 Quasar then appears among your applications.
@@ -62,14 +62,14 @@ Quasar then appears among your applications.
 The AppImage runs without being installed:
 
 ```sh
-chmod +x Quasar_0.1.0_amd64.AppImage
-./Quasar_0.1.0_amd64.AppImage
+chmod +x Quasar_0.2.0_amd64.AppImage
+./Quasar_0.2.0_amd64.AppImage
 ```
 
 If it reports a problem with FUSE, start it this way:
 
 ```sh
-./Quasar_0.1.0_amd64.AppImage --appimage-extract-and-run
+./Quasar_0.2.0_amd64.AppImage --appimage-extract-and-run
 ```
 
 ### Check your download
@@ -85,14 +85,14 @@ sha256sum -c --ignore-missing SHA256SUMS.txt
 On Windows, run this in PowerShell and compare the result with the list:
 
 ```powershell
-Get-FileHash Quasar_0.1.0_x64-setup.exe
+Get-FileHash Quasar_0.2.0_x64-setup.exe
 ```
 
 ### Update
 
-From version 0.2.0 on, open **Settings → About** and choose **Check for updates**. The Windows version and the AppImage then update themselves. If you installed the `.deb`, Quasar opens the download page, and you install the new file the same way.
+Open **Settings → About** and choose **Check for updates**. The Windows version and the AppImage then update themselves. If you installed the `.deb`, Quasar opens the download page, and you install the new file the same way.
 
-Version 0.1.0 can't do this yet. Close it, download the new version and install it the same way. With the AppImage, replace the old file.
+Version 0.1.0 can't do this. Close it, download the new version and install it the same way. With the AppImage, replace the old file.
 
 ## Features
 
@@ -101,7 +101,7 @@ Version 0.1.0 can't do this yet. Close it, download the new version and install 
 - Open any folder of Markdown files. Saving a note keeps the text you didn't edit exactly as it was.
 - Link notes with `[[Note name]]`, see which notes link back, and search the full text.
 - Write formulas in LaTeX, with `$…$` inside a line or `$$…$$` on their own.
-- Use tabs, or put two notes side by side.
+- Use tabs, pin them or gather them in groups, or put two notes side by side.
 - If another program changes a note while you're editing it, compare both versions and choose.
 
 ![A note about Riemann sums with formulas and an interactive block](docs/images/note.png)
@@ -120,7 +120,7 @@ A note can contain a small page written in HTML, CSS and JavaScript, such as a s
 
 ### Library
 
-Keep PDFs, images, recordings, YouTube videos, books and articles next to your notes.
+Keep PDFs, images, recordings, YouTube videos, books and articles next to your notes. PDFs can also stand on a bookshelf, and they open at the page where you stopped.
 
 ![The Library, with a book in PDF, a picture of a quasar, a video, a recording and an article](docs/images/library.png)
 
